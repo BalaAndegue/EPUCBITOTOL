@@ -2,6 +2,9 @@
 
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { requireAdmin } from '@/lib/require-admin';
+import { rateLimit, clientIp } from '@/lib/rate-limit';
+import { headers } from 'next/headers';
 
 // Models imports not strictly required for basic fetches, but helpful if typing manually
 // We rely on inferred types from PrismaClient
@@ -50,22 +53,33 @@ export async function getTestimonials() {
  */
 export async function submitTestimonial(data: { name: string; comment: string; rating: number }) {
     try {
+        const hdrs = headers();
+        const ip = clientIp(hdrs.get('x-forwarded-for'));
+        const rl = rateLimit(`testimonial:${ip}`, 5, 60 * 60 * 1000);
+        if (!rl.ok) {
+            return { success: false, error: 'Trop de témoignages envoyés. Réessayez plus tard.' };
+        }
+
+        const name = data.name?.trim().slice(0, 80);
+        const comment = data.comment?.trim().slice(0, 2000);
+        const rating = Math.min(5, Math.max(1, Math.round(data.rating) || 5));
+
+        if (!name || !comment) {
+            return { success: false, error: 'Nom et message requis.' };
+        }
+
         const newTestimonial = await prisma.testimonial.create({
             data: {
-                name: data.name,
-                content: data.comment,
-                rating: data.rating,
-                // Auto-approve for demo purposes only! 
-                // In a real app, this should be false and await admin approval.
-                isApproved: true,
+                name,
+                content: comment,
+                rating,
+                isApproved: false,
             },
         });
 
-        // Revalidate the home page to show the new testimonial
-        revalidatePath('/');
-        revalidatePath('/[locale]', 'page');
+        revalidatePath('/[locale]/admin/testimonials', 'page');
 
-        return { success: true, data: newTestimonial };
+        return { success: true, data: newTestimonial, pending: true };
     } catch (error) {
         console.error('Failed to submit testimonial:', error);
         return { success: false, error: 'Failed to submit testimonial' };
@@ -145,6 +159,7 @@ export async function getFloatingButtonStats() {
  */
 export async function createAnnouncement(data: { title: string; title_en?: string; content: string; content_en?: string; isUrgent: boolean; coverImage?: string | null }) {
     try {
+        await requireAdmin();
         const newAnnouncement = await prisma.announcement.create({
             data: {
                 title: data.title,
@@ -173,6 +188,7 @@ export async function createAnnouncement(data: { title: string; title_en?: strin
  */
 export async function createEvent(data: { title: string; title_en?: string; description: string; description_en?: string; date: Date; time: string; location: string; coverImage?: string | null }) {
     try {
+        await requireAdmin();
         const newEvent = await prisma.event.create({
             data: {
                 title: data.title,

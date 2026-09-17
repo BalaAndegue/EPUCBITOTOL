@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { verifySessionToken } from '@/lib/jwt';
 
 const intlMiddleware = createMiddleware({
     locales: ['fr', 'en'],
@@ -8,31 +9,27 @@ const intlMiddleware = createMiddleware({
     localeDetection: false,
 });
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
-    // Protéger TOUTES les routes /admin/* sauf /admin/login
     if (pathname.includes('/admin') && !pathname.includes('/admin/login')) {
         const sessionCookie = request.cookies.get('epuc_session')?.value;
+        const locale = pathname.split('/')[1] || 'fr';
+        const loginUrl = new URL(`/${locale}/admin/login`, request.url);
+        loginUrl.searchParams.set('redirect', pathname);
 
         if (!sessionCookie) {
-            const locale = pathname.split('/')[1] || 'fr';
-            const loginUrl = new URL(`/${locale}/admin/login`, request.url);
-            loginUrl.searchParams.set('redirect', pathname);
             return NextResponse.redirect(loginUrl);
         }
 
-        // Vérification rapide : le cookie doit être un JWT valide (3 segments séparés par ".")
-        const parts = sessionCookie.split('.');
-        if (parts.length !== 3) {
-            const locale = pathname.split('/')[1] || 'fr';
-            const response = NextResponse.redirect(new URL(`/${locale}/admin/login`, request.url));
+        const valid = await verifySessionToken(sessionCookie);
+        if (!valid) {
+            const response = NextResponse.redirect(loginUrl);
             response.cookies.delete('epuc_session');
             return response;
         }
     }
 
-    // Déléguer à next-intl pour le contexte de locale (headers x-next-intl-locale)
     return intlMiddleware(request);
 }
 

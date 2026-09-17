@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { cookies } from 'next/headers';
-import { verifySession } from '@/app/actions/auth';
+import { verifySessionToken } from '@/lib/jwt';
 
 // Allowed MIME types
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   try {
     // Auth check
     const token = cookies().get('epuc_session')?.value;
-    const isValid = await verifySession(token);
+    const isValid = await verifySessionToken(token);
     if (!isValid) {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });
     }

@@ -1,27 +1,43 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { SignJWT, jwtVerify } from 'jose';
+import { SignJWT } from 'jose';
+import { getJwtSecretKey, verifySessionToken } from '@/lib/jwt';
+import { rateLimit, clientIp } from '@/lib/rate-limit';
+import { headers } from 'next/headers';
 
-const secretKey = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'secret-epuc-bitotol-2026-dev-only';
-const encodedKey = new TextEncoder().encode(secretKey);
-
-// En production, utiliser des variables d'environnement pour les credentials.
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'epuc2026';
+function getAdminCredentials() {
+    const username = process.env.ADMIN_USERNAME;
+    const password = process.env.ADMIN_PASSWORD;
+    if (process.env.NODE_ENV === 'production' && (!username || !password)) {
+        throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD must be set in production');
+    }
+    return {
+        username: username ?? 'admin',
+        password: password ?? 'epuc2026',
+    };
+}
 
 export async function login(data: FormData) {
+    const hdrs = headers();
+    const ip = clientIp(hdrs.get('x-forwarded-for'));
+    const rl = rateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
+    if (!rl.ok) {
+        return { success: false, error: 'Trop de tentatives. Réessayez dans quelques minutes.' };
+    }
+
     const username = data.get('username') as string;
     const password = data.get('password') as string;
+    const { username: adminUser, password: adminPass } = getAdminCredentials();
 
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-        const expires = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000); // 10 jours
+    if (username === adminUser && password === adminPass) {
+        const expires = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
 
-        const session = await new SignJWT({ user: ADMIN_USERNAME, role: 'admin' })
+        const session = await new SignJWT({ user: adminUser, role: 'admin' })
             .setProtectedHeader({ alg: 'HS256' })
             .setIssuedAt()
             .setExpirationTime('10d')
-            .sign(encodedKey);
+            .sign(getJwtSecretKey());
 
         cookies().set('epuc_session', session, {
             httpOnly: true,
@@ -42,13 +58,5 @@ export async function logout() {
 }
 
 export async function verifySession(token: string | undefined = '') {
-    try {
-        if (!token) return false;
-        const { payload } = await jwtVerify(token, encodedKey, {
-            algorithms: ['HS256'],
-        });
-        return !!payload;
-    } catch {
-        return false;
-    }
+    return verifySessionToken(token);
 }

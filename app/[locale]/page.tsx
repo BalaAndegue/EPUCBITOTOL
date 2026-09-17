@@ -70,8 +70,6 @@ export default function Home() {
     if (res.success) {
       toast.success(t('toast_success'));
       setReview({ name: '', comment: '', rating: 5 });
-      const te = await getTestimonials();
-      if (te.success && te.data) setTestimonials(te.data);
     } else {
       toast.error(t('toast_error'));
     }

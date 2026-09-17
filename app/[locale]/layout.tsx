@@ -5,7 +5,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import PWAInstaller from '@/components/PWAInstaller';
 import { Toaster } from 'sonner';
-import { Analytics } from '@vercel/analytics/react';
+import AnalyticsConsent from '@/components/AnalyticsConsent';
 
 export const metadata = {
   title: 'ÉPUC Nkoabang — Église Pentecôtiste Unie du Cameroun',
@@ -61,7 +61,7 @@ export default async function LocaleLayout({
           <OnboardingGuide />
           <CookieBanner />
           <Toaster richColors position="top-center" />
-          <Analytics />
+          <AnalyticsConsent />
         </NextIntlClientProvider>
       </body>
     </html>

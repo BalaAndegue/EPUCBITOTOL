@@ -2,6 +2,8 @@
 
 import { Users, Heart, Coffee, Baby, Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 const IMG = {
   hero:      '/church-3.webp',
@@ -19,6 +21,7 @@ const groupColors = [
 
 export default function Community() {
   const t = useTranslations('Community');
+  const locale = (useParams()?.locale as string) || 'fr';
 
   return (
     <div className="pt-20 min-h-screen" style={{ background: 'var(--church-cream)' }}>
@@ -56,9 +59,12 @@ export default function Community() {
                   </div>
                   <h3 className="font-bold text-white text-lg mb-2">{t(`${k}_title` as any)}</h3>
                   <p className="text-white/65 text-sm leading-relaxed mb-5">{t(`${k}_desc` as any)}</p>
-                  <button className={`text-xs font-semibold ${col.c} hover:underline transition-colors`}>
+                  <Link
+                    href={`/${locale}/contact`}
+                    className={`inline-block text-xs font-semibold ${col.c} hover:underline transition-colors`}
+                  >
                     {t('join_btn')}
-                  </button>
+                  </Link>
                 </div>
               );
             })}

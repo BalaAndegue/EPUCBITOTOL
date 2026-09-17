@@ -23,6 +23,7 @@ function loadConsent(): ConsentState | null {
 
 function saveConsent(consent: ConsentState) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+  window.dispatchEvent(new CustomEvent('epuc-consent-updated'));
 }
 
 export default function CookieBanner() {
@@ -122,6 +123,7 @@ export default function CookieBanner() {
               <CategoryRow
                 label={t('cat_necessary')}
                 desc={t('cat_necessary_desc')}
+                requiredLabel={t('cat_required')}
                 checked
                 locked
               />
@@ -178,12 +180,14 @@ export default function CookieBanner() {
 function CategoryRow({
   label,
   desc,
+  requiredLabel,
   checked,
   locked,
   onChange,
 }: {
   label: string;
   desc: string;
+  requiredLabel?: string;
   checked: boolean;
   locked?: boolean;
   onChange?: (v: boolean) => void;
@@ -220,7 +224,7 @@ function CategoryRow({
               className="text-[10px] font-normal px-1.5 py-0.5 rounded-full"
               style={{ background: 'rgba(201,151,58,0.18)', color: '#C9973A' }}
             >
-              Requis
+              {requiredLabel}
             </span>
           )}
         </p>

@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { requireAdmin } from '@/lib/require-admin';
 
 export async function getDepartments() {
     try {
@@ -17,6 +18,7 @@ export async function getDepartments() {
 
 export async function createDepartment(data: { name: string; description: string; leaderName?: string; coverImage?: string | null }) {
     try {
+        await requireAdmin();
         const newDepartment = await prisma.department.create({
             data: {
                 name: data.name,

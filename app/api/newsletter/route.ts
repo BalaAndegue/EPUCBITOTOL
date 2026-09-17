@@ -79,7 +79,10 @@ export async function POST(request: Request) {
   try {
     /* Vérification sécurité basique (token admin) */
     const authHeader = request.headers.get('authorization');
-    const adminToken = process.env.NEWSLETTER_SECRET || 'epuc-newsletter-2026';
+    const adminToken = process.env.NEWSLETTER_SECRET;
+    if (!adminToken) {
+      return NextResponse.json({ error: 'NEWSLETTER_SECRET not configured' }, { status: 503 });
+    }
     if (authHeader !== `Bearer ${adminToken}`) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -140,10 +143,9 @@ export async function POST(request: Request) {
   }
 }
 
-/* GET — aperçu du verset du jour sans envoi */
+/* GET — aperçu du verset du jour (sans données abonnés) */
 export async function GET() {
   const verse = getDailyVerse();
   const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const subscribers = await prisma.subscriber.count();
-  return NextResponse.json({ verse, date, subscribers });
+  return NextResponse.json({ verse, date });
 }

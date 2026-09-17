@@ -24,7 +24,7 @@ export default function FloatingAnnouncements({ locale }: { locale: string }) {
 
   /* Fetch count (non-blocking) */
   useEffect(() => {
-    fetch(`/${locale === 'en' ? 'en' : 'fr'}/api/announcements-count`)
+    fetch('/api/announcements-count')
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.count) setCount(d.count); })
       .catch(() => {}); /* silent fail */
@@ -37,7 +37,7 @@ export default function FloatingAnnouncements({ locale }: { locale: string }) {
 
   return (
     <div
-      className={`fixed bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2 transition-all duration-500 ${
+      className={`fixed bottom-[5.5rem] right-4 sm:right-6 z-40 flex flex-col items-end gap-2 transition-all duration-500 ${
         visible ? 'translate-y-0 opacity-100' : 'translate-y-16 opacity-0'
       }`}
     >

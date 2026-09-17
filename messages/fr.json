@@ -83,7 +83,7 @@
         "form_message": "Votre Message ou Verset",
         "form_message_ph": "Partagez ce que Dieu a fait dans votre vie...",
         "form_submit": "Envoyer le Témoignage",
-        "toast_success": "Merci pour votre témoignage ! Que Dieu vous bénisse.",
+        "toast_success": "Merci ! Votre témoignage sera publié après validation par l'équipe.",
         "toast_error": "Erreur lors de l'envoi. Veuillez réessayer."
     },
     "About": {
@@ -270,6 +270,7 @@
         "desc": "Nous utilisons des cookies pour améliorer votre expérience, analyser notre audience et sécuriser la plateforme.",
         "close": "Fermer et refuser",
         "manage": "Gérer mes préférences",
+        "cat_required": "Requis",
         "cat_necessary": "Cookies essentiels",
         "cat_necessary_desc": "Indispensables au bon fonctionnement du site. Ne peuvent pas être désactivés.",
         "cat_analytics": "Analytiques",

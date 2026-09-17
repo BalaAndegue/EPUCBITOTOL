@@ -2,8 +2,9 @@
 
 import { prisma } from '@/lib/prisma';
 import { verifySession } from './auth';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { rateLimit, clientIp } from '@/lib/rate-limit';
 
 // Helper to ensure admin only
 async function checkAdmin() {
@@ -17,7 +18,14 @@ async function checkAdmin() {
  */
 export async function subscribeNewsletter(data: FormData) {
     try {
-        const email = data.get('email') as string;
+        const hdrs = headers();
+        const ip = clientIp(hdrs.get('x-forwarded-for'));
+        const rl = rateLimit(`newsletter:${ip}`, 10, 60 * 60 * 1000);
+        if (!rl.ok) {
+            return { success: false, error: 'Trop de tentatives. Réessayez plus tard.' };
+        }
+
+        const email = (data.get('email') as string)?.trim().slice(0, 254);
 
         if (!email || !email.includes('@')) {
             return { success: false, error: 'Email invalide' };

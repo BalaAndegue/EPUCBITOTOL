@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import { Heart, Lock } from 'lucide-react';
 import { login } from '@/app/actions/auth';
 import { toast } from 'sonner';
@@ -9,19 +9,25 @@ import { toast } from 'sonner';
 export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const params = useParams();
+    const locale = (params?.locale as string) || 'fr';
+    const redirectTo = searchParams.get('redirect') || `/${locale}/admin`;
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);
         const formData = new FormData(e.currentTarget);
 
-        // We pass FormData to Server Action
         const res = await login(formData);
 
         if (res.success) {
             toast.success('Connexion réussie !');
-            // Redirect to admin dashboard
-            router.push('/fr/admin');
+            const safeRedirect =
+                redirectTo.startsWith(`/${locale}/admin`) && !redirectTo.includes('/admin/login')
+                    ? redirectTo
+                    : `/${locale}/admin`;
+            router.push(safeRedirect);
         } else {
             toast.error(res.error || 'Identifiants incorrects');
             setLoading(false);
@@ -57,6 +63,7 @@ export default function LoginPage() {
                                     name="username"
                                     type="text"
                                     required
+                                    autoComplete="username"
                                     className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
                                 />
                             </div>
@@ -72,6 +79,7 @@ export default function LoginPage() {
                                     name="password"
                                     type="password"
                                     required
+                                    autoComplete="current-password"
                                     className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm pr-10"
                                 />
                                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { clientIp, rateLimit, tooManyRequests } from '@/lib/rate-limit';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_URL =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+
+const MAX_MESSAGE_LEN = 2000;
+const MAX_HISTORY_TURNS = 8;
 
 const SYSTEM_PROMPT = `You are a Bible study assistant for ÉPUC Nkoabang, a Pentecostal church in Cameroon.
 Your role:
@@ -21,32 +25,40 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const ip = clientIp(req.headers.get('x-forwarded-for'));
+  const rl = rateLimit(`bible-chat:${ip}`, 20, 60 * 60 * 1000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
+
   const { message, history } = await req.json() as {
     message: string;
     history?: { role: 'user' | 'model'; text: string }[];
   };
 
-  if (!message?.trim()) {
+  const trimmed = message?.trim().slice(0, MAX_MESSAGE_LEN);
+  if (!trimmed) {
     return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
   }
 
-  // Build the conversation contents for Gemini
+  const safeHistory = (history ?? [])
+    .slice(-MAX_HISTORY_TURNS)
+    .map(h => ({
+      role: h.role,
+      parts: [{ text: String(h.text).slice(0, MAX_MESSAGE_LEN) }],
+    }));
+
   const contents = [
-    // System turn (Gemini 1.5 Flash accepts system via first "user" turn)
     { role: 'user', parts: [{ text: SYSTEM_PROMPT }] },
     { role: 'model', parts: [{ text: 'Understood. I am ready to help with Bible questions.' }] },
-    // Previous turns
-    ...(history ?? []).map(h => ({
-      role: h.role,
-      parts: [{ text: h.text }],
-    })),
-    // Current user message
-    { role: 'user', parts: [{ text: message }] },
+    ...safeHistory,
+    { role: 'user', parts: [{ text: trimmed }] },
   ];
 
-  const res = await fetch(`${GEMINI_URL}?key=${GEMINI_API_KEY}`, {
+  const res = await fetch(GEMINI_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': GEMINI_API_KEY,
+    },
     body: JSON.stringify({
       contents,
       generationConfig: { maxOutputTokens: 512, temperature: 0.7 },
