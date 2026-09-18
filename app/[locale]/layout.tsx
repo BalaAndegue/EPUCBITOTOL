@@ -21,7 +21,6 @@ export const metadata = {
 
 import CookieBanner from '@/components/CookieBanner';
 import FloatingAnnouncements from '@/components/FloatingAnnouncements';
-import OnboardingGuide from '@/components/OnboardingGuide';
 import BibleAssistant from '@/components/BibleAssistant';
 
 export default async function LocaleLayout({
@@ -52,13 +51,12 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <PWAInstaller />
           <Header locale={locale} />
-          <main className="min-h-screen">
+          <main className="site-main min-h-screen">
             {children}
           </main>
           <Footer />
           <FloatingAnnouncements locale={locale} />
           <BibleAssistant locale={locale} />
-          <OnboardingGuide />
           <CookieBanner />
           <Toaster richColors position="top-center" />
           <AnalyticsConsent />
