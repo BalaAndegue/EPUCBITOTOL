@@ -1,17 +1,14 @@
 'use client';
 
-import { MapPin, Phone, Mail, Send, Clock, MessageCircle, Bus, CheckCircle } from 'lucide-react';
+import { Send, CheckCircle } from 'lucide-react';
+import SiteIcon, { type SiteIconId } from '@/components/SiteIcon';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-
-const IMG = {
-  hero:     '/church-interior.jpg',
-  hero2:    '/church-1.webp',
-  bg:       'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=1400&auto=format&fit=crop',
-  bible:    'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=1400&auto=format&fit=crop',
-};
+import { getWhatsAppGroupHref } from '@/lib/site-links';
+import BrandMark from '@/components/BrandMark';
+import { siteImages } from '@/lib/site-images';
 
 export default function Contact() {
   const t = useTranslations('Contact');
@@ -37,36 +34,36 @@ export default function Contact() {
     }
   };
 
-  const infoCards = [
+  const infoCards: { siteIcon: SiteIconId; titleKey: string; lines: string[] }[] = [
     {
-      icon: MapPin, bg: 'bg-red-950/50', c: 'text-red-400', titleKey: 'address_title',
+      siteIcon: 'mapPin', titleKey: 'address_title',
       lines: ['address_l1', 'address_l2', 'address_l3'],
     },
     {
-      icon: Clock, bg: 'bg-blue-950/50', c: 'text-blue-400', titleKey: 'hours_title',
-      lines: ['hours_l1', 'hours_l2', 'hours_l3'],
+      siteIcon: 'globalTime', titleKey: 'hours_title',
+      lines: ['hours_l1', 'hours_l2', 'hours_l3', 'hours_l4', 'hours_l5'],
     },
     {
-      icon: Phone, bg: 'bg-emerald-950/50', c: 'text-emerald-400', titleKey: 'phone_title',
+      siteIcon: 'phone', titleKey: 'phone_title',
       lines: ['phone_l1', 'phone_l2'],
     },
     {
-      icon: Mail, bg: 'bg-purple-950/50', c: 'text-purple-400', titleKey: 'email_title',
+      siteIcon: 'email', titleKey: 'email_title',
       lines: ['email_l1', 'email_l2'],
     },
   ];
 
   return (
-    <div className="pt-20 min-h-screen" style={{ background: 'var(--church-cream)' }}>
+    <div className="w-full min-w-0" style={{ background: 'var(--church-cream)' }}>
 
       {/* HERO */}
-      <section className="relative h-56 sm:h-80 overflow-hidden">
-        <img src={IMG.hero} alt="Intérieur de l'église ÉPUC Nkoabang" className="img-section object-cover"
-          onError={(e) => { (e.target as HTMLImageElement).src = IMG.hero2; }} />
+      <section className="hero-band">
+        <img src={siteImages.wa03} alt="ÉPUC Nkoabang" className="img-section object-cover"
+          onError={(e) => { (e.target as HTMLImageElement).src = siteImages.waHero; }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(7,10,20,.90) 0%, rgba(7,10,20,.45) 70%, transparent 100%)' }} />
-        <div className="absolute bottom-0 left-0 right-0 px-6 sm:px-10 pb-8 max-w-5xl mx-auto">
+        <div className="hero-band-inner">
           <span className="badge-gold mb-3 inline-flex">{t('badge')}</span>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold text-white">{t('title')}</h1>
+          <h1 className="font-display text-page-title font-semibold text-white">{t('title')}</h1>
           <p className="text-white/65 mt-2 max-w-lg text-sm sm:text-base">{t('subtitle')}</p>
         </div>
       </section>
@@ -74,8 +71,8 @@ export default function Contact() {
       {/* INFOS + FORMULAIRE */}
       <section className="relative py-16 sm:py-24 overflow-hidden dark-bg">
         <div className="absolute inset-0">
-          <img src={IMG.bg} alt="" className="img-section"
-            onError={(e) => { (e.target as HTMLImageElement).src = IMG.bible; }} />
+          <img src={siteImages.wa07} alt="" className="img-section"
+            onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa05; }} />
           <div className="absolute inset-0" style={{ background: 'rgba(7,10,20,.88)' }} />
         </div>
 
@@ -86,27 +83,24 @@ export default function Contact() {
             <div className="space-y-4">
               {/* Cards info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {infoCards.map((card) => {
-                  const Icon = card.icon;
-                  return (
+                {infoCards.map((card) => (
                     <div key={card.titleKey} className="card-glass p-5">
-                      <div className={`w-10 h-10 ${card.bg} rounded-xl flex items-center justify-center mb-3`}>
-                        <Icon className={`w-5 h-5 ${card.c}`} />
+                      <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-3 bg-white/95 p-1">
+                        <SiteIcon icon={card.siteIcon} size={36} />
                       </div>
                       <h3 className="font-semibold text-white text-sm mb-2">{t(card.titleKey as any)}</h3>
                       {card.lines.map((l) => (
                         <p key={l} className="text-white/60 text-xs leading-relaxed">{t(l as any)}</p>
                       ))}
                     </div>
-                  );
-                })}
+                ))}
               </div>
 
               {/* Comment venir */}
               <div className="card-glass p-5">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-amber-900/40 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Bus className="w-5 h-5 text-amber-400" />
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 bg-white/95 p-1">
+                    <SiteIcon icon="transport" size={36} />
                   </div>
                   <div>
                     <h3 className="font-semibold text-white text-sm mb-2">{t('how_title')}</h3>
@@ -125,15 +119,16 @@ export default function Contact() {
               {/* WhatsApp */}
               <div className="card-glass p-5 border border-emerald-800/30">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#25D366]/20 flex-shrink-0">
-                    <MessageCircle className="w-5 h-5 text-[#25D366]" />
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/95 flex-shrink-0 p-1">
+                    <BrandMark brand="whatsapp" size={28} />
                   </div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-white text-sm mb-1">{t('wa_title')}</h3>
                     <p className="text-white/60 text-xs mb-3 leading-relaxed">{t('wa_desc')}</p>
-                    <Link href={process.env.NEXT_PUBLIC_WHATSAPP_GROUP_LINK || "#"} target="_blank"
+                    <Link href={getWhatsAppGroupHref()} target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 bg-[#25D366] text-white text-xs font-semibold rounded-lg hover:bg-[#22c55e] transition-colors">
-                      <MessageCircle className="w-3.5 h-3.5" />
+                      <BrandMark brand="whatsapp" size={16} />
                       {t('wa_btn')}
                     </Link>
                   </div>
@@ -202,7 +197,7 @@ export default function Contact() {
             referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 w-full h-full"
             title="ÉPUC Nkoabang" />
           <div className="absolute top-3 left-3 card-soft px-3 py-2 text-xs font-medium text-[var(--church-blue)] flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5" />
+            <SiteIcon icon="mapPin" size={16} />
             ÉPUC Nkoabang
           </div>
         </div>

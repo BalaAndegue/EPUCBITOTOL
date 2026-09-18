@@ -1,31 +1,23 @@
 'use client';
 
-import { Heart, Users, Target, Award, Sparkles, MapPin, BookOpen, Flame, Shield } from 'lucide-react';
+import SiteIcon from '@/components/SiteIcon';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
+import { documents, galleryAt, siteImages } from '@/lib/site-images';
 
 const IMG = {
-  hero:    '/church-cover.webp',
-  pray1:   'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=1400&auto=format&fit=crop',
-  bible:   'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=1400&auto=format&fit=crop',
-  worship: 'https://images.unsplash.com/photo-1566288623394-377af472d81b?q=80&w=1400&auto=format&fit=crop',
-  team1:   '/church-1.webp',
-  team2:   '/church-2.webp',
-  team3:   '/church-3.webp',
+  hero: siteImages.waHero,
+  vision: siteImages.wa05,
+  pillarsBg: siteImages.wa08,
+  team1: siteImages.wa01,
+  team2: siteImages.wa03,
+  team3: siteImages.wa09,
+  cta: siteImages.wa10,
 };
 
-const pillars = [
-  { icon: Flame,    key: 'v1', c: 'text-orange-400',    bg: 'bg-orange-950/40'  },
-  { icon: BookOpen, key: 'v2', c: 'text-blue-400',      bg: 'bg-blue-950/40'   },
-  { icon: Sparkles, key: 'v3', c: 'text-purple-400',    bg: 'bg-purple-950/40' },
-  { icon: Award,    key: 'v4', c: 'text-[#22C55E]',     bg: 'bg-green-950/40'  }, // Vert Espérance
-  { icon: Target,   key: 'v5', c: 'text-[#F87171]',     bg: 'bg-red-950/40'    }, // Rouge Rédemption
-  { icon: Users,    key: 'v6', c: 'text-[#4ADE80]',     bg: 'bg-green-950/30'  }, // Vert Vie
-  { icon: Shield,   key: 'v7', c: 'text-indigo-400',    bg: 'bg-indigo-950/40' },
-  { icon: Heart,    key: 'v8', c: 'text-[#FB7185]',     bg: 'bg-red-950/40'    }, // Rouge Amour
-];
+const pillarKeys = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'] as const;
 
 const milestoneKeys = ['t1', 't2', 't3', 't4', 't5'] as const;
 
@@ -34,27 +26,21 @@ export default function About() {
   const locale = useParams()?.locale as string || 'fr';
 
   return (
-    <div className="pt-20 min-h-screen" style={{ background: 'var(--church-cream)' }}>
+    <div className="w-full min-w-0" style={{ background: 'var(--church-cream)' }}>
 
-      {/* ══════════════════════════════════════════════════════════
-          HERO — Image plein écran
-      ══════════════════════════════════════════════════════════ */}
-      <section className="relative h-72 sm:h-96 overflow-hidden">
+      <section className="hero-band lg:h-80">
         <img src={IMG.hero} alt="ÉPUC Nkoabang" className="img-section"
-          onError={(e) => { (e.target as HTMLImageElement).src = IMG.pray1; }} />
+          onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa04; }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(7,10,20,.90) 0%, rgba(7,10,20,.50) 60%, rgba(7,10,20,.25) 100%)' }} />
-        <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 max-w-4xl mx-auto">
+        <div className="hero-band-inner max-w-4xl">
           <span className="badge-gold mb-4 inline-flex">{t('badge')}</span>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-white leading-tight">
+          <h1 className="font-display text-page-title font-semibold text-white">
             {t('title')}
           </h1>
           <p className="text-white/70 text-base mt-3 max-w-xl">{t('subtitle')}</p>
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          VISION & MISSION — Split
-      ══════════════════════════════════════════════════════════ */}
       <section className="py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -90,15 +76,14 @@ export default function About() {
               <div className="absolute -inset-4 rounded-3xl opacity-50 hidden lg:block"
                 style={{ background: 'linear-gradient(135deg, rgba(201,151,58,.08) 0%, transparent 60%)' }} />
               <div className="relative rounded-3xl overflow-hidden aspect-[4/3] shadow-xl">
-                <img src={IMG.pray1} alt="Assemblée en prière" className="img-section"
-                  onError={(e) => { (e.target as HTMLImageElement).src = IMG.hero; }} />
+                <img src={IMG.vision} alt="Assemblée en prière" className="img-section"
+                  onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa02; }} />
                 <div className="absolute inset-0 bg-[var(--church-navy)]/20" />
               </div>
 
-              {/* Badge localisation */}
               <div className="absolute -bottom-5 -left-5 card-soft p-4 hidden sm:block max-w-xs">
                 <div className="flex items-center gap-2 text-[var(--church-blue)] mb-1">
-                  <MapPin className="w-4 h-4 flex-shrink-0" />
+                  <SiteIcon icon="mapPin" size={18} className="flex-shrink-0" />
                   <span className="font-bold text-xs">{t('location_card')}</span>
                 </div>
                 <p className="text-[var(--church-text-soft)] text-xs leading-relaxed whitespace-pre-line">
@@ -110,13 +95,24 @@ export default function About() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          PILIERS DE FOI — Fond sombre + image worship
-      ══════════════════════════════════════════════════════════ */}
+      <section className="py-10 sm:py-14" style={{ background: 'var(--church-cream-deep)' }}>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
+          <img src={siteImages.handoutFlyer} alt="" className="w-full rounded-2xl shadow-lg border border-black/5" />
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center text-sm">
+            <a href={documents.handoutFrEn} download className="btn-outline text-center">
+              {locale === 'fr' ? 'Télécharger le dépliant (FR/EN)' : 'Download handout (FR/EN)'}
+            </a>
+            <a href={documents.upciPolicyFr} download className="btn-outline text-center">
+              {locale === 'fr' ? 'Politique plateforme UPCI (FR)' : 'UPCI platform policy (FR)'}
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section className="relative py-16 sm:py-24 overflow-hidden dark-bg">
         <div className="absolute inset-0">
-          <img src={IMG.worship} alt="" className="img-section"
-            onError={(e) => { (e.target as HTMLImageElement).src = IMG.bible; }} />
+          <img src={IMG.pillarsBg} alt="" className="img-section"
+            onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa07; }} />
           <div className="absolute inset-0" style={{ background: 'rgba(7,10,20,.90)' }} />
         </div>
 
@@ -128,25 +124,19 @@ export default function About() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {pillars.map((p, i) => {
-              const Icon = p.icon;
-              return (
-                <div key={p.key} className="card-glass p-5 animate-fade-in" style={{ animationDelay: `${i * .1}s` }}>
-                  <div className={`w-10 h-10 ${p.bg} rounded-xl flex items-center justify-center mb-4`}>
-                    <Icon className={`w-5 h-5 ${p.c}`} />
+            {pillarKeys.map((key, i) => (
+                <div key={key} className="card-glass p-5 animate-fade-in" style={{ animationDelay: `${i * .1}s` }}>
+                  <div className="w-10 h-10 rounded-xl overflow-hidden mb-4 border border-white/10">
+                    <img src={galleryAt(i + 1)} alt="" className="w-full h-full object-cover" />
                   </div>
-                  <h3 className="font-semibold text-white text-sm mb-2">{t(`${p.key}_title` as any)}</h3>
-                  <p className="text-white/55 text-xs leading-relaxed">{t(`${p.key}_desc` as any)}</p>
+                  <h3 className="font-semibold text-white text-sm mb-2">{t(`${key}_title` as any)}</h3>
+                  <p className="text-white/55 text-xs leading-relaxed">{t(`${key}_desc` as any)}</p>
                 </div>
-              );
-            })}
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          SERVITEURS — Images réelles
-      ══════════════════════════════════════════════════════════ */}
       <section className="py-16 sm:py-24" style={{ background: 'var(--church-cream)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
@@ -164,7 +154,7 @@ export default function About() {
               <div key={p.nameKey} className="card-soft overflow-hidden group">
                 <div className="relative h-56 sm:h-64 overflow-hidden rounded-xl m-3">
                   <img src={p.img} alt={t(p.nameKey as any)} className="img-section transition-transform duration-700 group-hover:scale-105"
-                    onError={(e) => { (e.target as HTMLImageElement).src = IMG.pray1; }} />
+                    onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa04; }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[var(--church-navy)]/60 via-transparent to-transparent" />
                 </div>
                 <div className="px-5 pb-6 text-center">
@@ -178,9 +168,6 @@ export default function About() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          TIMELINE
-      ══════════════════════════════════════════════════════════ */}
       <section className="py-16 sm:py-24" style={{ background: 'var(--church-cream-deep)' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
@@ -208,13 +195,10 @@ export default function About() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          CTA FINAL — Image Bible
-      ══════════════════════════════════════════════════════════ */}
       <section className="relative py-16 overflow-hidden dark-bg">
         <div className="absolute inset-0">
-          <img src={IMG.bible} alt="" className="img-section"
-            onError={(e) => { (e.target as HTMLImageElement).src = IMG.hero; }} />
+          <img src={IMG.cta} alt="" className="img-section"
+            onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa06; }} />
           <div className="absolute inset-0" style={{ background: 'rgba(7,10,20,.85)' }} />
         </div>
         <div className="relative z-10 max-w-3xl mx-auto px-4 text-center">
