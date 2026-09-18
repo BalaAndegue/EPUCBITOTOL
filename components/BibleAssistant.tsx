@@ -65,8 +65,9 @@ export default function BibleAssistant({ locale }: { locale: string }) {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-[9.5rem] right-4 sm:right-6 z-40 w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+          className="fixed right-4 sm:right-6 z-40 w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
           style={{
+            bottom: 'max(calc(5.25rem + env(safe-area-inset-bottom)), 6rem)',
             background: `linear-gradient(135deg, #0D1425 0%, #1a2540 100%)`,
             border: `1.5px solid rgba(201,151,58,0.5)`,
             boxShadow: `0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px rgba(201,151,58,0.15)`,

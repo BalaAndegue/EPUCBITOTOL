@@ -37,9 +37,10 @@ export default function FloatingAnnouncements({ locale }: { locale: string }) {
 
   return (
     <div
-      className={`fixed bottom-[5.5rem] right-4 sm:right-6 z-40 flex flex-col items-end gap-2 transition-all duration-500 ${
+      className={`fixed right-4 sm:right-6 z-40 flex flex-col items-end gap-2 transition-all duration-500 ${
         visible ? 'translate-y-0 opacity-100' : 'translate-y-16 opacity-0'
       }`}
+      style={{ bottom: 'max(calc(1.5rem + env(safe-area-inset-bottom)), 5.5rem)' }}
     >
       {/* Dismiss button (tiny) */}
       <button

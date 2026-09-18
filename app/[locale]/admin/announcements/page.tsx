@@ -141,8 +141,8 @@ export default function AdminAnnouncements() {
                 </div>
             )}
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-                <div className="bg-gray-50 px-6 py-3 grid grid-cols-12 gap-4 text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-x-auto">
+                <div className="min-w-[640px] bg-gray-50 px-4 sm:px-6 py-3 grid grid-cols-12 gap-2 sm:gap-4 text-xs font-medium text-gray-500 uppercase tracking-wider">
                     <div className="col-span-1">Photo</div>
                     <div className="col-span-7">Détails</div>
                     <div className="col-span-2">Type</div>

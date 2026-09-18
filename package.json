@@ -6,6 +6,7 @@
     "dev": "next dev",
     "postinstall": "prisma generate",
     "build": "prisma generate && next build",
+    "vercel-build": "cp prisma/schema.postgresql.prisma prisma/schema.prisma && prisma generate && next build",
     "build:migrate": "prisma db push && next build",
     "start": "next start",
     "lint": "next lint",
@@ -80,10 +81,10 @@
     "tailwindcss-animate": "^1.0.7",
     "typescript": "5.2.2",
     "vaul": "^0.9.9",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "@prisma/client": "^5.22.0"
   },
   "devDependencies": {
-    "@prisma/client": "^5.22.0",
     "prisma": "^5.22.0"
   }
 }

@@ -65,8 +65,11 @@ export default function CookieBanner() {
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:bottom-6 sm:w-[420px] z-[200]"
-      style={{ animation: 'slideUp 0.4s cubic-bezier(0.16,1,0.3,1) both' }}
+      className="fixed left-4 right-4 sm:left-6 sm:right-auto sm:w-[420px] z-[200]"
+      style={{
+        bottom: 'max(1rem, env(safe-area-inset-bottom))',
+        animation: 'slideUp 0.4s cubic-bezier(0.16,1,0.3,1) both',
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={t('aria_label')}

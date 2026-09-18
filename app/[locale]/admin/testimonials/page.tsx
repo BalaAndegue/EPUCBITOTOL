@@ -50,9 +50,9 @@ export default function AdminTestimonials() {
                 <h1 className="text-2xl font-bold text-gray-900">Modération des Témoignages</h1>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-                <div className="min-w-full divide-y divide-gray-200">
-                    <div className="bg-gray-50 px-6 py-3 grid grid-cols-12 gap-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-x-auto">
+                <div className="min-w-[640px] divide-y divide-gray-200">
+                    <div className="bg-gray-50 px-4 sm:px-6 py-3 grid grid-cols-12 gap-2 sm:gap-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         <div className="col-span-8">Contenu</div>
                         <div className="col-span-2">Statut</div>
                         <div className="col-span-2 text-right">Actions</div>
@@ -64,7 +64,7 @@ export default function AdminTestimonials() {
                             <div className="p-6 text-center text-gray-500">Aucun témoignage enregistré.</div>
                         ) : (
                             testimonials.map((testi) => (
-                                <div key={testi.id} className={`px-6 py-4 grid grid-cols-12 gap-4 items-center transition-colors ${!testi.isApproved ? 'bg-orange-50 hover:bg-orange-100' : 'hover:bg-gray-50'}`}>
+                                <div key={testi.id} className={`px-4 sm:px-6 py-4 grid grid-cols-12 gap-2 sm:gap-4 items-start sm:items-center transition-colors ${!testi.isApproved ? 'bg-orange-50 hover:bg-orange-100' : 'hover:bg-gray-50'}`}>
                                     <div className="col-span-8">
                                         <div className="font-medium text-gray-900 flex items-center">
                                             <MessageSquare className="w-4 h-4 mr-2 text-gray-400" />

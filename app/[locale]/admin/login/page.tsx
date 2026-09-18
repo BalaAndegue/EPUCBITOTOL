@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
-import { Heart, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
+import ChurchLogo from '@/components/ChurchLogo';
 import { login } from '@/app/actions/auth';
 import { toast } from 'sonner';
 
@@ -35,12 +36,10 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="min-h-[calc(100dvh-var(--site-header))] bg-gray-50 flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
                 <div className="flex justify-center">
-                    <div className="w-16 h-16 bg-[var(--color-primary)] rounded-full flex items-center justify-center shadow-lg">
-                        <Heart className="w-8 h-8 text-white" fill="currentColor" />
-                    </div>
+                    <ChurchLogo size={72} className="rounded-2xl shadow-lg ring-2 ring-[var(--color-primary)]/20" priority />
                 </div>
                 <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
                     Espace d'Administration

@@ -10,16 +10,15 @@ import {
   MessageSquare,
   Users,
   LogOut,
-  Heart,
   Activity,
   Mail,
   Video,
   Menu,
   X,
   ChevronRight,
-  Flame
 } from 'lucide-react';
 import { logout } from '@/app/actions/auth';
+import ChurchLogo from '@/components/ChurchLogo';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -48,9 +47,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 h-16 border-b border-gray-100 flex-shrink-0">
-        <div className="w-8 h-8 bg-[var(--color-primary)] rounded-lg flex items-center justify-center">
-          <Flame className="w-4 h-4 text-white" />
-        </div>
+        <ChurchLogo size={32} className="rounded-lg" />
         <span className="text-base font-bold text-gray-900">Admin ÉPUC</span>
       </div>
 
@@ -99,10 +96,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   );
 
   return (
-    <div className="min-h-screen pt-20 bg-gray-50 flex">
+    <div className="min-h-[calc(100dvh-var(--site-header))] bg-gray-50 flex w-full min-w-0">
 
       {/* ====== SIDEBAR DESKTOP ====== */}
-      <aside className="hidden lg:flex w-60 xl:w-64 bg-white shadow-sm border-r border-gray-100 flex-col fixed top-20 bottom-0 left-0 z-30">
+      <aside
+        className="hidden lg:flex w-60 xl:w-64 bg-white shadow-sm border-r border-gray-100 flex-col fixed bottom-0 left-0 z-30"
+        style={{ top: 'var(--site-header)' }}
+      >
         <SidebarContent />
       </aside>
 
@@ -138,7 +138,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <main className="flex-1 flex flex-col min-h-0 lg:ml-60 xl:ml-64">
 
         {/* Header mobile */}
-        <header className="lg:hidden bg-white shadow-sm border-b border-gray-100 h-14 flex items-center px-4 justify-between sticky top-20 z-20">
+        <header
+          className="lg:hidden bg-white shadow-sm border-b border-gray-100 h-14 flex items-center px-3 sm:px-4 justify-between sticky z-20"
+          style={{ top: 'var(--site-header)' }}
+        >
           <button
             onClick={() => setSidebarOpen(true)}
             className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
@@ -148,7 +151,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
 
           <div className="flex items-center gap-2">
-            <Flame className="w-4 h-4 text-[var(--color-primary)]" />
+            <ChurchLogo size={28} className="rounded-md" />
             <span className="font-bold text-sm text-gray-900">Admin ÉPUC</span>
           </div>
 

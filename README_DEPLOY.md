@@ -16,22 +16,29 @@ Créer une base de données gratuite sur **Neon.tech** :
 3. Dans **Project Settings > Environment Variables**, ajouter :
 
 ```
-DATABASE_URL=postgresql://[votre connection string de Neon.tech]
-JWT_SECRET=[générer avec: openssl rand -base64 32]
+DATABASE_URL=postgresql://[votre connection string Neon/Supabase ?sslmode=require]
+JWT_SECRET=[openssl rand -base64 32]
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=epuc2026
-NEWSLETTER_SECRET=[générer avec: openssl rand -hex 16]
+ADMIN_PASSWORD=[mot de passe fort — obligatoire en production]
+NEWSLETTER_SECRET=[openssl rand -hex 16]
+NEXT_PUBLIC_SITE_URL=https://votre-projet.vercel.app
+NEXT_PUBLIC_WHATSAPP_GROUP_LINK=https://chat.whatsapp.com/DfXSfegOirRJ1L4e4wgA0e
+GEMINI_API_KEY=[optionnel — assistant Bible]
+CONTACT_TO=secretariat@epuc-nkoabang.cm
 ```
 
-Variables SMTP optionnelles (pour envoyer les versets quotidiens) :
+SMTP (optionnel — contact + newsletter) :
 ```
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=votre.email@gmail.com
-SMTP_PASS=votre-mot-de-passe-app
+SMTP_USER=...
+SMTP_PASS=...
+SMTP_FROM="ÉPUC Nkoabang <...>"
 ```
 
 4. **Redéployer** (Deployments > Redeploy)
+
+> **Images** : les photos dans `public/site/` et `public/icons/` sont servies statiquement (commit Git). Les uploads admin en production renvoient une URL `data:` (pas de disque sur Vercel).
 
 ### 3. Créer les tables et peupler la base
 
