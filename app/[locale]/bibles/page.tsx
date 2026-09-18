@@ -1,17 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BookOpen, Download, ExternalLink, Globe, Smartphone, Wifi, BookMarked, Quote } from 'lucide-react';
+import { Download, ExternalLink, Globe, Smartphone, Wifi, Quote } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import BrandMark, { type BrandId } from '@/components/BrandMark';
+import SiteIcon from '@/components/SiteIcon';
+import { galleryAt, siteImages } from '@/lib/site-images';
 
-/* Images contexte africain chrétien */
-const IMG = {
-  hero:   'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=1400&auto=format&fit=crop',
-  study1: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600&auto=format&fit=crop',
-  study2: 'https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d?q=80&w=600&auto=format&fit=crop',
-  study3: 'https://images.unsplash.com/photo-1476673160081-cf065607f449?q=80&w=600&auto=format&fit=crop',
-  africa1: 'https://i.pinimg.com/736x/8b/2e/4f/8b2e4f5c1d3a7b9f2e4d6c8a1b3e5f7.jpg',
-};
+const bibleThumbs = [
+  siteImages.wa02,
+  siteImages.wa03,
+  siteImages.wa04,
+  siteImages.wa05,
+  siteImages.wa06,
+  siteImages.communityUpload1,
+] as const;
 
 const bibles = [
   {
@@ -20,7 +23,7 @@ const bibles = [
     lang: 'Français',
     flag: '🇫🇷',
     desc: 'La version classique, la plus utilisée dans les églises francophones d\'Afrique.',
-    img: IMG.study1,
+    img: bibleThumbs[0],
     color: '#1E3A8A',
     badge: 'Recommandée ÉPUC',
     readUrl: 'https://www.bible.com/fr/bible/93/GEN.1.LSG',
@@ -34,7 +37,7 @@ const bibles = [
     lang: 'Français',
     flag: '🇫🇷',
     desc: 'Traduction moderne et fidèle, idéale pour la prédication et l\'étude contemporaine.',
-    img: IMG.study2,
+    img: bibleThumbs[1],
     color: '#065F46',
     badge: null,
     readUrl: 'https://www.bible.com/fr/bible/1312/GEN.1.NBS',
@@ -48,7 +51,7 @@ const bibles = [
     lang: 'Français',
     flag: '🇫🇷',
     desc: 'Langage simple et accessible, parfaite pour les nouveaux croyants et les jeunes.',
-    img: IMG.study3,
+    img: bibleThumbs[2],
     color: '#5B21B6',
     badge: 'Pour les jeunes',
     readUrl: 'https://www.bible.com/fr/bible/135/GEN.1.BFC',
@@ -62,7 +65,7 @@ const bibles = [
     lang: 'English',
     flag: '🇬🇧',
     desc: 'The timeless English translation. Standard reference for English Bible study.',
-    img: IMG.study1,
+    img: bibleThumbs[3],
     color: '#92400E',
     badge: null,
     readUrl: 'https://www.bible.com/bible/1/GEN.1.KJV',
@@ -76,7 +79,7 @@ const bibles = [
     lang: 'Français',
     flag: '🇫🇷',
     desc: 'Traduction littérale très appréciée pour l\'étude approfondie des Écritures.',
-    img: IMG.study2,
+    img: bibleThumbs[4],
     color: '#1F2937',
     badge: 'Étude approfondie',
     readUrl: 'https://www.bible.com/fr/bible/39/GEN.1.DARBY',
@@ -90,7 +93,7 @@ const bibles = [
     lang: 'Français',
     flag: '🇨🇭',
     desc: 'Révision Ostervald, version protestante historique très utilisée en Afrique francophone.',
-    img: IMG.study3,
+    img: bibleThumbs[5],
     color: '#7C2D12',
     badge: null,
     readUrl: 'https://www.bible.com/fr/bible/25/GEN.1.OSB',
@@ -100,11 +103,11 @@ const bibles = [
   },
 ];
 
-const apps = [
-  { name: 'Bible.com (YouVersion)', desc: 'Plus de 2000 versions en 1200 langues. Lire, écouter, noter.', platform: 'Android & iOS', url: 'https://www.bible.com/app', color: '#10B981' },
-  { name: 'Olive Tree Bible', desc: 'Application avancée pour l\'étude biblique approfondie.', platform: 'Android & iOS', url: 'https://www.olivetree.com/store/app/', color: '#059669' },
-  { name: 'Bible Gateway', desc: 'Accès en ligne à des centaines de versions et langues.', platform: 'Web & App', url: 'https://www.biblegateway.com/', color: '#1E3A8A' },
-  { name: 'La Bible en français', desc: 'Application spécialisée en versions françaises.', platform: 'Web', url: 'https://lire.la-bible.net/', color: '#7C3AED' },
+const apps: { name: string; desc: string; platform: string; url: string; brand: BrandId }[] = [
+  { name: 'Bible.com (YouVersion)', desc: 'Plus de 2000 versions en 1200 langues. Lire, écouter, noter.', platform: 'Android & iOS', url: 'https://www.bible.com/app', brand: 'youversion' },
+  { name: 'Olive Tree Bible', desc: 'Application avancée pour l\'étude biblique approfondie.', platform: 'Android & iOS', url: 'https://www.olivetree.com/store/app/', brand: 'olivetree' },
+  { name: 'Bible Gateway', desc: 'Accès en ligne à des centaines de versions et langues.', platform: 'Web & App', url: 'https://www.biblegateway.com/', brand: 'biblegateway' },
+  { name: 'La Bible en français', desc: 'Application spécialisée en versions françaises.', platform: 'Web', url: 'https://lire.la-bible.net/', brand: 'laBibleNet' },
 ];
 
 export default function Bibles() {
@@ -119,15 +122,19 @@ export default function Bibles() {
   }, []);
 
   return (
-    <div className="pt-20 min-h-screen" style={{ background: 'var(--church-cream)' }}>
+    <div className="w-full min-w-0" style={{ background: 'var(--church-cream)' }}>
 
       {/* HERO */}
-      <section className="relative h-64 sm:h-80 overflow-hidden">
-        <img src={IMG.hero} alt="Bible étude" className="img-section" />
+      <section className="hero-band">
+        <img src={siteImages.wa08} alt="Bible étude" className="img-section"
+          onError={(e) => { (e.target as HTMLImageElement).src = siteImages.waHero; }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(7,10,20,.95) 0%, rgba(7,10,20,.45) 65%, transparent 100%)' }} />
-        <div className="absolute bottom-0 left-0 right-0 max-w-5xl mx-auto px-6 pb-8">
-          <span className="badge-gold mb-3 inline-flex">{t('badge')}</span>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-white mb-2">
+        <div className="hero-band-inner max-w-5xl">
+          <span className="badge-gold mb-3 inline-flex items-center gap-2">
+            <SiteIcon icon="bibleOpen" size={20} />
+            {t('badge')}
+          </span>
+          <h1 className="font-display text-page-title font-semibold text-white mb-2">
             {t('title')}
           </h1>
           <p className="text-white/65 text-sm sm:text-base max-w-lg">
@@ -238,9 +245,8 @@ export default function Bibles() {
             {apps.map((app) => (
               <a key={app.name} href={app.url} target="_blank" rel="noopener noreferrer"
                 className="card-soft p-4 flex items-start gap-4 group">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: app.color }}>
-                  <BookOpen className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-white border border-black/5 p-1">
+                  <BrandMark brand={app.brand} size={32} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
@@ -249,8 +255,8 @@ export default function Bibles() {
                   </div>
                   <p className="text-xs leading-relaxed mt-0.5" style={{ color: 'var(--church-text-soft)' }}>{app.desc}</p>
                   <div className="flex items-center gap-1 mt-1.5">
-                    <Smartphone className="w-3 h-3" style={{ color: app.color }} />
-                    <span className="text-[10px] font-medium" style={{ color: app.color }}>{app.platform}</span>
+                    <Smartphone className="w-3 h-3" style={{ color: 'var(--church-gold)' }} />
+                    <span className="text-[10px] font-medium" style={{ color: 'var(--church-text-soft)' }}>{app.platform}</span>
                   </div>
                 </div>
               </a>
@@ -264,9 +270,9 @@ export default function Bibles() {
         <div className="max-w-3xl mx-auto px-4">
           <div className="rounded-2xl p-6 flex items-start gap-4 dark-bg"
             style={{ background: 'linear-gradient(135deg, var(--church-navy), #162040)' }}>
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: 'rgba(201,151,58,0.15)' }}>
-              <Wifi className="w-6 h-6" style={{ color: '#C9973A' }} />
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-white p-1.5"
+              style={{ border: '1px solid rgba(201,151,58,0.25)' }}>
+              <BrandMark brand="youversion" size={40} />
             </div>
             <div>
               <p className="font-semibold text-white text-sm mb-1">Lire sans connexion Internet</p>

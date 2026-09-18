@@ -2,10 +2,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getLocale } from 'next-intl/server';
 import Link from 'next/link';
 import {
-  Calendar, MessageSquare, Users, Bell, BookOpen,
-  Heart, ArrowRight, Play, Megaphone, Mail, Shield,
-  Sparkles,
+  Calendar, Users, ArrowRight, Play, Shield, Mail, Heart,
 } from 'lucide-react';
+import ChurchLogo from '@/components/ChurchLogo';
+import SiteIcon, { type SiteIconId } from '@/components/SiteIcon';
+import { siteImages } from '@/lib/site-images';
 import { getDepartments } from '@/app/actions/departments';
 import { getSermons } from '@/app/actions/sermons';
 import { getEvents } from '@/app/actions';
@@ -40,13 +41,13 @@ export default async function MarketplacePage({ params }: { params: { locale: st
     new Date(d).toLocaleDateString(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <div className="pt-20 min-h-screen" style={{ background: 'var(--church-cream)' }}>
+    <div className="w-full min-w-0" style={{ background: 'var(--church-cream)' }}>
 
       {/* ── HERO ─────────────────────────────────────────────────────────────── */}
       <section className="relative py-20 sm:py-28 overflow-hidden dark-bg">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?q=80&w=1400&auto=format&fit=crop"
+            src={siteImages.waHero}
             alt=""
             className="img-section"
           />
@@ -54,11 +55,11 @@ export default async function MarketplacePage({ params }: { params: { locale: st
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <span className="badge-gold mb-5 inline-flex">
-            <Sparkles className="w-3.5 h-3.5" />
+          <span className="badge-gold mb-5 inline-flex items-center gap-2">
+            <ChurchLogo size={22} className="rounded-md" />
             {t('badge')}
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-white mb-4 leading-none">
+          <h1 className="font-display text-page-title font-semibold text-white mb-4">
             {t('hero_title')}
           </h1>
           <p className="text-white/65 max-w-xl mx-auto text-base sm:text-lg leading-relaxed mb-8">
@@ -90,10 +91,7 @@ export default async function MarketplacePage({ params }: { params: { locale: st
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* Events */}
           <ServiceCard
-            icon={Calendar}
-            color="text-orange-500"
-            bg="bg-orange-50"
-            border="border-orange-100"
+            siteIcon="globalTime"
             title={t('svc_events_title')}
             desc={t('svc_events_desc')}
             count={events.length}
@@ -103,10 +101,7 @@ export default async function MarketplacePage({ params }: { params: { locale: st
           />
           {/* Sermons */}
           <ServiceCard
-            icon={Play}
-            color="text-blue-600"
-            bg="bg-blue-50"
-            border="border-blue-100"
+            siteIcon="books"
             title={t('svc_sermons_title')}
             desc={t('svc_sermons_desc')}
             count={sermons.length}
@@ -116,10 +111,7 @@ export default async function MarketplacePage({ params }: { params: { locale: st
           />
           {/* Community */}
           <ServiceCard
-            icon={Users}
-            color="text-green-600"
-            bg="bg-green-50"
-            border="border-green-100"
+            siteIcon="church"
             title={t('svc_community_title')}
             desc={t('svc_community_desc')}
             count={departments.length || undefined}
@@ -129,10 +121,7 @@ export default async function MarketplacePage({ params }: { params: { locale: st
           />
           {/* Announcements */}
           <ServiceCard
-            icon={Megaphone}
-            color="text-red-500"
-            bg="bg-red-50"
-            border="border-red-100"
+            siteIcon="mapPin"
             title={t('svc_announce_title')}
             desc={t('svc_announce_desc')}
             href={loc('/announcements')}
@@ -140,10 +129,7 @@ export default async function MarketplacePage({ params }: { params: { locale: st
           />
           {/* Bible */}
           <ServiceCard
-            icon={BookOpen}
-            color="text-amber-600"
-            bg="bg-amber-50"
-            border="border-amber-100"
+            siteIcon="bibleOpen"
             title={t('svc_bible_title')}
             desc={t('svc_bible_desc')}
             href={loc('/bibles')}
@@ -151,10 +137,7 @@ export default async function MarketplacePage({ params }: { params: { locale: st
           />
           {/* Donate */}
           <ServiceCard
-            icon={Heart}
-            color="text-pink-600"
-            bg="bg-pink-50"
-            border="border-pink-100"
+            siteIcon="phone"
             title={t('svc_donate_title')}
             desc={t('svc_donate_desc')}
             href={loc('/donate')}
@@ -332,11 +315,12 @@ export default async function MarketplacePage({ params }: { params: { locale: st
 
 // ─── ServiceCard ──────────────────────────────────────────────────────────────
 function ServiceCard({
-  icon: Icon, color, bg, border,
+  image, imageContain, siteIcon,
   title, desc, count, countLabel, href, cta,
 }: {
-  icon: React.ElementType;
-  color: string; bg: string; border: string;
+  image?: string;
+  imageContain?: boolean;
+  siteIcon?: SiteIconId;
   title: string; desc: string;
   count?: number; countLabel?: string;
   href: string; cta: string;
@@ -347,8 +331,12 @@ function ServiceCard({
       className="card-soft p-6 flex flex-col gap-4 group hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5"
     >
       <div className="flex items-start justify-between">
-        <div className={`w-11 h-11 ${bg} rounded-xl flex items-center justify-center border ${border}`}>
-          <Icon className={`w-5 h-5 ${color}`} />
+        <div className={`w-11 h-11 rounded-xl overflow-hidden border border-[var(--church-gold)]/20 flex items-center justify-center ${siteIcon || imageContain ? 'bg-white p-1' : ''}`}>
+          {siteIcon ? (
+            <SiteIcon icon={siteIcon} size={40} />
+          ) : (
+            <img src={image!} alt="" className={imageContain ? 'w-full h-full object-contain' : 'w-full h-full object-cover'} />
+          )}
         </div>
         {count !== undefined && count > 0 && (
           <span

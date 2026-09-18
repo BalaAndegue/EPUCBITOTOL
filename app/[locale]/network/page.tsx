@@ -11,6 +11,7 @@ import {
   Building2, ChevronDown, ChevronUp, Star,
 } from 'lucide-react';
 import type { MapChurch } from '@/components/ChurchMap';
+import { imagePairForKey, siteImages } from '@/lib/site-images';
 
 const ChurchMap = dynamic(() => import('@/components/ChurchMap'), {
   ssr: false,
@@ -62,7 +63,7 @@ type CityData = {
   churches: Church[];
 };
 
-const CITIES: CityData[] = [
+const CITIES_RAW: CityData[] = [
   {
     id: 'yaounde',
     name_fr: 'Yaoundé', name_en: 'Yaounde',
@@ -218,6 +219,20 @@ const CITIES: CityData[] = [
   },
 ];
 
+function withChurchImages(cities: CityData[]): CityData[] {
+  return cities.map((city) => ({
+    ...city,
+    churches: city.churches.map((ch) => {
+      const imgs = ch.is_current
+        ? { leader: siteImages.waHero, church: siteImages.wa01 }
+        : imagePairForKey(ch.id);
+      return { ...ch, leader_image: imgs.leader, church_image: imgs.church };
+    }),
+  }));
+}
+
+const CITIES = withChurchImages(CITIES_RAW);
+
 // Per-church coordinate offsets from city center (lat, lng)
 const CHURCH_OFFSETS: Record<string, [number, number]> = {
   'nkoabang':          [+0.032, +0.038],
@@ -261,7 +276,7 @@ function ChurchCard({ church, locale, cityColor }: { church: Church; locale: str
       <div className="relative h-44 overflow-hidden">
         <img src={church.church_image} alt={name}
           className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-          onError={(e) => { (e.target as HTMLImageElement).src = '/epuc-church-1.jpg'; }} />
+          onError={(e) => { (e.target as HTMLImageElement).src = siteImages.waHero; }} />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--ink)]/70 via-transparent to-transparent" />
 
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
@@ -287,7 +302,7 @@ function ChurchCard({ church, locale, cityColor }: { church: Church; locale: str
           <div className="w-11 h-11 rounded-full overflow-hidden border-2 flex-shrink-0" style={{ borderColor: cityColor }}>
             <img src={church.leader_image} alt={role}
               className="w-full h-full object-cover"
-              onError={(e) => { (e.target as HTMLImageElement).src = '/church-1.webp'; }} />
+              onError={(e) => { (e.target as HTMLImageElement).src = siteImages.logo; }} />
           </div>
           <div>
             <p className="text-xs font-bold text-[var(--text)]">{role}</p>
@@ -371,15 +386,15 @@ export default function Network() {
   );
 
   return (
-    <div className="pt-20 min-h-screen" style={{ background: 'var(--cream)' }}>
+    <div className="w-full min-w-0" style={{ background: 'var(--cream)' }}>
 
       {/* ══ HERO ══ */}
-      <section className="relative overflow-hidden" style={{ background: 'var(--ink)', minHeight: 380 }}>
+      <section className="relative overflow-hidden" style={{ background: 'var(--ink)' }}>
         <div className="absolute inset-0 opacity-10"
           style={{ background: 'radial-gradient(ellipse at 30% 50%, var(--gold) 0%, transparent 60%), radial-gradient(ellipse at 75% 20%, var(--forest-mid) 0%, transparent 50%)' }} />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-          <div className="flex items-center justify-center gap-8 sm:gap-14 mb-10">
+        <div className="relative z-10 container-page py-12 sm:py-16 lg:py-24">
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-14 mb-8 sm:mb-10">
             <div className="text-center">
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[var(--gold)]/40 mx-auto mb-2 bg-white/10 flex items-center justify-center">
                 <Image src="/epu-logo.png" alt="ÉPUI International" width={96} height={96}
@@ -408,10 +423,10 @@ export default function Network() {
 
           <div className="text-center">
             <span className="badge-gold mb-4 inline-flex">{t('badge')}</span>
-            <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight mb-4">
+            <h1 className="font-heading text-page-title font-bold text-white mb-4 px-2">
               {t('title')}
             </h1>
-            <p className="text-white/65 text-lg max-w-2xl mx-auto">{t('subtitle')}</p>
+            <p className="text-white/65 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto px-2">{t('subtitle')}</p>
           </div>
         </div>
       </section>
@@ -481,8 +496,8 @@ export default function Network() {
           </div>
 
           <div
-            className="rounded-3xl overflow-hidden shadow-2xl mb-8"
-            style={{ height: 480, border: '1px solid rgba(212,168,67,0.25)' }}
+            className="rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl mb-8 w-full min-w-0 h-[min(55vh,480px)] min-h-[240px] sm:h-[480px]"
+            style={{ border: '1px solid rgba(212,168,67,0.25)' }}
           >
             <ChurchMap
               churches={mapChurches}
@@ -494,7 +509,7 @@ export default function Network() {
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
             {CITIES.map(city => {
               const cityName   = cityNameMap[city.id] ?? (isFr ? city.name_fr : city.name_en);
               const regionName = isFr ? city.region_fr : city.region_en;
