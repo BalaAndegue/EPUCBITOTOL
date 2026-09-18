@@ -3,44 +3,32 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight, Play, Clock, MapPin, Star, Send,
+  ArrowRight, Play, Clock, Star, Send,
   MessageCircle, Facebook, ChevronDown,
-  BookOpen, Flame, HandHeart, Users, Calendar,
-  MessageSquare, Sparkles, Heart, Zap, Globe
+  Users, Calendar,
+  MessageSquare,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getEvents, getTestimonials, submitTestimonial } from '@/app/actions';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-
-/* ── Images — Contexte africain & foi ───────────────────────── */
-const IMG = {
-  hero1: '/epuc-church-1.jpg',
-  hero2: '/epuc-church-2.jpg',
-  hero3: '/epuc-church-3.jpg',
-  hero4: '/church-cover.webp',
-  /* Unsplash — Afrique noire, communauté, foi */
-  prayer:    'https://images.unsplash.com/photo-1603354350317-6f7aaa5911c5?q=80&w=1400&auto=format&fit=crop',
-  bible:     'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=1400&auto=format&fit=crop',
-  worship:   'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?q=80&w=1400&auto=format&fit=crop',
-  community: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1400&auto=format&fit=crop',
-  africa:    'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?q=80&w=1400&auto=format&fit=crop',
-};
+import { homeHeroSlides, siteImages, galleryAt } from '@/lib/site-images';
+import SiteIcon from '@/components/SiteIcon';
 
 const features = [
-  { icon: Flame,     key: 'f1', color: 'text-orange-400', bg: 'bg-orange-950/40',  border: 'border-orange-800/30' },
-  { icon: BookOpen,  key: 'f2', color: 'text-blue-400',   bg: 'bg-blue-950/40',   border: 'border-blue-800/30'  },
-  { icon: Users,     key: 'f3', color: 'text-[#22C55E]',  bg: 'bg-green-950/40',  border: 'border-green-800/30' }, // Vert Espérance
-  { icon: HandHeart, key: 'f4', color: 'text-[#F87171]',  bg: 'bg-red-950/40',    border: 'border-red-800/30'   }, // Rouge Sang
+  { key: 'f1', image: siteImages.wa02, border: 'border-orange-800/30', contain: false },
+  { key: 'f2', image: siteImages.wa07, border: 'border-blue-800/30', contain: false },
+  { key: 'f3', image: siteImages.wa05, border: 'border-green-800/30', contain: false },
+  { key: 'f4', image: siteImages.handoutFlyer, border: 'border-red-800/30', contain: true },
 ];
 
-const promiseIcons = [
-  { icon: Flame,     color: 'text-orange-500',           bg: 'bg-orange-50'   },
-  { icon: BookOpen,  color: 'text-blue-600',             bg: 'bg-blue-50'     },
-  { icon: Sparkles,  color: 'text-amber-500',            bg: 'bg-amber-50'    },
-  { icon: Heart,     color: 'text-[#B91C1C]',            bg: 'bg-[#FFF1F2]'   }, // Rouge Sang — Rédemption
-  { icon: Zap,       color: 'text-yellow-500',           bg: 'bg-yellow-50'   },
-  { icon: Globe,     color: 'text-[#16803A]',            bg: 'bg-[#F0FDF4]'   }, // Vert Espérance — Mission
+const promisePhotos = [
+  siteImages.wa03,
+  siteImages.logo,
+  siteImages.epuLogo,
+  siteImages.wa08,
+  siteImages.wa09,
+  siteImages.wa06,
 ];
 
 export default function Home() {
@@ -51,7 +39,7 @@ export default function Home() {
   const [review, setReview]       = useState({ name: '', comment: '', rating: 5 });
   const [events, setEvents]       = useState<any[]>([]);
   const [testimonials, setTestimonials] = useState<any[]>([]);
-  const heroImgs = [IMG.hero1, IMG.hero2, IMG.hero3, IMG.hero4];
+  const heroImgs = [...homeHeroSlides];
 
   useEffect(() => {
     setVisible(true);
@@ -80,12 +68,12 @@ export default function Home() {
       {/* ══════════════════════════════════════════════════════════
           HERO — Plein écran, images africaines, texte minimal
       ══════════════════════════════════════════════════════════ */}
-      <section className="relative h-screen min-h-[600px] flex items-end overflow-hidden">
+      <section className="relative hero-home flex items-end overflow-hidden">
         {heroImgs.map((src, i) => (
           <div key={src} className="absolute inset-0 transition-opacity duration-1000"
             style={{ opacity: imgIdx === i ? 1 : 0 }}>
             <img src={src} alt="" className="img-section"
-              onError={(e) => { (e.target as HTMLImageElement).src = IMG.worship; }} />
+              onError={(e) => { (e.target as HTMLImageElement).src = siteImages.waHero; }} />
           </div>
         ))}
         {/* Overlay dégradé vers le bas */}
@@ -93,14 +81,14 @@ export default function Home() {
           style={{ background: 'linear-gradient(to top, rgba(7,10,20,.96) 0%, rgba(7,10,20,.55) 50%, rgba(7,10,20,.20) 100%)' }} />
 
         {/* Contenu centré */}
-        <div className="relative z-10 w-full pb-16 sm:pb-20 px-4 sm:px-8 max-w-5xl mx-auto">
+        <div className="relative z-10 w-full min-w-0 pb-12 sm:pb-20 px-4 sm:px-6 max-w-5xl mx-auto">
           <div className={`transition-all duration-1000 ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
             <span className="badge-white mb-5 inline-flex">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E8B84B] animate-pulse-soft" />
               {t('badge')}
             </span>
 
-            <h1 className="font-display text-5xl sm:text-6xl md:text-8xl font-semibold text-white leading-none mb-2">
+            <h1 className="font-display text-hero font-semibold text-white mb-2">
               {t('hero_title')}
             </h1>
             <p className="text-[#C9973A] font-heading text-lg sm:text-xl md:text-2xl mb-6 font-medium tracking-wide">
@@ -110,11 +98,11 @@ export default function Home() {
               {t('hero_desc')}
             </p>
 
-            <div className="flex flex-wrap gap-4 mb-12">
-              <Link href={`/${locale}/about`} className="btn-gold text-sm sm:text-base">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 mb-8 sm:mb-12">
+              <Link href={`/${locale}/about`} className="btn-gold text-sm sm:text-base w-full sm:w-auto justify-center">
                 {t('hero_cta1')} <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link href={`/${locale}/messages`} className="btn-outline-white text-sm sm:text-base">
+              <Link href={`/${locale}/messages`} className="btn-outline-white text-sm sm:text-base w-full sm:w-auto justify-center">
                 <Play className="w-4 h-4" fill="currentColor" />
                 {t('hero_cta2')}
               </Link>
@@ -169,34 +157,31 @@ export default function Home() {
       <section className="relative py-20 sm:py-28 overflow-hidden dark-bg">
         {/* Fond image africain adoration */}
         <div className="absolute inset-0">
-          <img src={IMG.worship} alt="" className="img-section"
-            onError={(e) => { (e.target as HTMLImageElement).src = IMG.prayer; }} />
+          <img src={siteImages.wa03} alt="" className="img-section"
+            onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa04; }} />
           <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, rgba(7,10,20,.90) 0%, rgba(13,20,37,.82) 100%)' }} />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 sm:mb-16">
             <span className="badge-gold mb-4 inline-flex">{t('why_badge')}</span>
-            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3">
+            <h2 className="font-heading text-section-title font-bold text-white mb-3">
               {t('why_title')}
             </h2>
             <p className="text-white/60 max-w-xl mx-auto text-base sm:text-lg">{t('why_desc')}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {features.map((f, i) => {
-              const Icon = f.icon;
-              return (
+            {features.map((f, i) => (
                 <div key={f.key} className={`card-glass border ${f.border} p-6 animate-fade-in`}
                   style={{ animationDelay: `${i * .12}s` }}>
-                  <div className={`w-12 h-12 ${f.bg} rounded-xl flex items-center justify-center mb-5`}>
-                    <Icon className={`w-6 h-6 ${f.color}`} />
+                  <div className="w-12 h-12 rounded-xl overflow-hidden mb-5 border border-white/10 bg-white/10">
+                    <img src={f.image} alt="" className={`w-full h-full ${f.contain ? 'object-contain p-0.5' : 'object-cover'}`} />
                   </div>
                   <h3 className="font-semibold text-white mb-2 leading-snug">{t(`${f.key}_title` as any)}</h3>
                   <p className="text-white/60 text-sm leading-relaxed">{t(`${f.key}_desc` as any)}</p>
                 </div>
-              );
-            })}
+            ))}
           </div>
         </div>
       </section>
@@ -208,24 +193,24 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <span className="badge-gold mb-4 inline-flex">{t('gallery_badge')}</span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[var(--church-text)] mb-2">
+            <h2 className="font-heading text-section-title font-bold text-[var(--church-text)] mb-2">
               {t('gallery_title')}
             </h2>
             <p className="text-[var(--church-text-soft)] max-w-lg mx-auto text-sm sm:text-base">{t('gallery_desc')}</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             {[
-              { src: '/church-1.webp', cls: 'row-span-2', h: 'h-72 sm:h-auto' },
-              { src: '/church-2.webp', cls: '', h: 'h-36 sm:h-48' },
-              { src: '/church-3.webp', cls: '', h: 'h-36 sm:h-48' },
-              { src: '/church-cover.webp', cls: 'col-span-2', h: 'h-48 sm:h-56' },
-              { src: IMG.bible, cls: 'hidden md:block', h: 'h-56' },
+              { src: galleryAt(5), cls: 'row-span-2', h: 'h-72 sm:h-auto' },
+              { src: galleryAt(6), cls: '', h: 'h-36 sm:h-48' },
+              { src: galleryAt(7), cls: '', h: 'h-36 sm:h-48' },
+              { src: galleryAt(8), cls: 'col-span-2', h: 'h-48 sm:h-56' },
+              { src: galleryAt(9), cls: 'hidden md:block', h: 'h-56' },
             ].map((img, i) => (
               <div key={i} className={`relative overflow-hidden rounded-2xl group ${img.cls}`}>
                 <img src={img.src} alt="ÉPUC Nkoabang"
                   className={`w-full ${img.h} object-cover transition-transform duration-700 group-hover:scale-105`}
-                  onError={(e) => { (e.target as HTMLImageElement).src = IMG.prayer; }} />
+                  onError={(e) => { (e.target as HTMLImageElement).src = siteImages.waHero; }} />
                 <div className="absolute inset-0 bg-[var(--church-gold)]/0 group-hover:bg-[var(--church-gold)]/10 transition-colors duration-500 rounded-2xl" />
               </div>
             ))}
@@ -240,19 +225,19 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[500px]">
           {/* Image */}
           <div className="relative h-72 sm:h-96 lg:h-auto">
-            <img src={IMG.prayer} alt="Assemblée en prière"
+            <img src={siteImages.wa01} alt="Assemblée en prière"
               className="img-section"
-              onError={(e) => { (e.target as HTMLImageElement).src = '/church-cover.webp'; }} />
+              onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa04; }} />
             <div className="absolute inset-0 bg-[var(--church-navy)]/30" />
           </div>
 
           {/* Texte */}
           <div className="bg-[var(--church-navy)] px-8 sm:px-12 lg:px-16 py-14 sm:py-20 flex flex-col justify-center dark-bg">
             <span className="badge-gold mb-5 inline-flex w-fit">{t('about_badge')}</span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white mb-2 leading-tight">
+            <h2 className="font-heading text-section-title font-bold text-white mb-2 leading-tight">
               {t('about_title_1')}
             </h2>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-gradient-gold mb-6 leading-tight">
+            <h2 className="font-heading text-section-title font-bold text-gradient-gold mb-6 leading-tight">
               {t('about_title_2')}
             </h2>
             <p className="text-white/70 text-base leading-relaxed mb-8">{t('about_desc')}</p>
@@ -264,7 +249,7 @@ export default function Home() {
 
             {/* Localisation card */}
             <div className="flex items-start gap-3 mb-8 p-4 rounded-xl border border-white/10 bg-white/5">
-              <MapPin className="w-5 h-5 text-[var(--church-gold)] mt-0.5 flex-shrink-0" />
+              <SiteIcon icon="mapPin" size={22} className="mt-0.5 flex-shrink-0" />
               <div>
                 <p className="text-white font-semibold text-sm">{t('location_title')}</p>
                 <p className="text-white/60 text-sm mt-0.5">{t('location_desc')}</p>
@@ -286,10 +271,10 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
               <span className="badge-gold mb-5 inline-flex">{t('promises_badge')}</span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[var(--church-text)] leading-tight mb-2">
+              <h2 className="font-heading text-section-title font-bold text-[var(--church-text)] leading-tight mb-2">
                 {t('promises_title_1')}
               </h2>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-gradient-gold leading-tight mb-6">
+              <h2 className="font-heading text-section-title font-bold text-gradient-gold leading-tight mb-6">
                 {t('promises_title_2')}
               </h2>
               <p className="text-[var(--church-text-mid)] text-base leading-relaxed mb-10">
@@ -301,10 +286,10 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {promiseIcons.map(({ icon: Icon, color, bg }, i) => (
+              {promisePhotos.map((src, i) => (
                 <div key={i} className="card-soft p-4 flex items-start gap-3">
-                  <div className={`w-9 h-9 ${bg} rounded-xl flex items-center justify-center flex-shrink-0`}>
-                    <Icon className={`w-5 h-5 ${color}`} />
+                  <div className="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 border border-[var(--church-gold)]/15">
+                    <img src={src} alt="" className="w-full h-full object-cover" />
                   </div>
                   <p className="text-[var(--church-text-mid)] text-sm leading-relaxed">
                     {t(`p${i + 1}` as any)}
@@ -321,15 +306,15 @@ export default function Home() {
       ══════════════════════════════════════════════════════════ */}
       <section className="relative py-16 sm:py-24 overflow-hidden dark-bg">
         <div className="absolute inset-0">
-          <img src={IMG.africa} alt="" className="img-section"
-            onError={(e) => { (e.target as HTMLImageElement).src = IMG.worship; }} />
+          <img src={siteImages.wa10} alt="" className="img-section"
+            onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa08; }} />
           <div className="absolute inset-0" style={{ background: 'rgba(7,10,20,.88)' }} />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 sm:mb-14">
             <span className="badge-gold mb-4 inline-flex">{t('events_badge')}</span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white mb-3">{t('events_title')}</h2>
+            <h2 className="font-heading text-section-title font-bold text-white mb-3">{t('events_title')}</h2>
             <p className="text-white/60 max-w-xl mx-auto">{t('events_desc')}</p>
           </div>
 
@@ -356,7 +341,7 @@ export default function Home() {
                   <p className="text-white/60 text-sm mb-4 line-clamp-2">{ev.description}</p>
                   <div className="mt-auto flex gap-4 text-xs text-white/40">
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{ev.time}</span>
-                    {ev.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{ev.location}</span>}
+                    {ev.location && <span className="flex items-center gap-1"><SiteIcon icon="mapPin" size={14} />{ev.location}</span>}
                   </div>
                 </div>
               </div>
@@ -372,7 +357,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <span className="badge-gold mb-4 inline-flex">{t('testi_badge')}</span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[var(--church-text)] mb-3">
+            <h2 className="font-heading text-section-title font-bold text-[var(--church-text)] mb-3">
               {t('testi_title')}
             </h2>
             <p className="text-[var(--church-text-soft)] max-w-xl mx-auto">{t('testi_desc')}</p>
@@ -418,8 +403,8 @@ export default function Home() {
       ══════════════════════════════════════════════════════════ */}
       <section className="relative py-16 sm:py-24 overflow-hidden dark-bg">
         <div className="absolute inset-0">
-          <img src={IMG.community} alt="" className="img-section"
-            onError={(e) => { (e.target as HTMLImageElement).src = IMG.bible; }} />
+          <img src={siteImages.wa05} alt="" className="img-section"
+            onError={(e) => { (e.target as HTMLImageElement).src = siteImages.wa02; }} />
           <div className="absolute inset-0" style={{ background: 'rgba(7,10,20,.82)' }} />
         </div>
 
