@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import { Phone, Mail, MapPin, Facebook, Instagram, Youtube, MessageCircle, Flame } from 'lucide-react';
+import SiteIcon from '@/components/SiteIcon';
 import NewsletterForm from '../NewsletterForm';
+import ChurchLogo from '@/components/ChurchLogo';
+import BrandMark from '@/components/BrandMark';
+import { getWhatsAppGroupHref } from '@/lib/site-links';
 import { getTranslations } from 'next-intl/server';
 import { getLocale } from 'next-intl/server';
 
@@ -30,10 +33,7 @@ export default async function Footer() {
           {/* Logo & Description */}
           <div className="sm:col-span-2 lg:col-span-1 space-y-5">
             <Link href={loc('/')} className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg,var(--church-gold),var(--church-gold-light))' }}>
-                <Flame className="w-5 h-5 text-[#1C1917]" />
-              </div>
+              <ChurchLogo size={40} className="rounded-xl" />
               <div>
                 <p className="font-heading font-bold text-white text-base leading-tight">ÉPUC NKOABANG</p>
                 <p className="text-[10px] tracking-widest uppercase" style={{ color: 'rgba(201,151,58,0.55)' }}>
@@ -43,17 +43,17 @@ export default async function Footer() {
             </Link>
             <p className="text-white/70 text-sm leading-relaxed">{t('description')}</p>
             <div className="flex gap-2.5">
-              {[
-                { icon: Facebook,      href: '#',                           label: 'Facebook'  },
-                { icon: Instagram,     href: '#',                           label: 'Instagram' },
-                { icon: Youtube,       href: '#',                           label: 'YouTube'   },
-                { icon: MessageCircle, href: 'https://wa.me/237678346011', label: 'WhatsApp'  },
-              ].map(({ icon: Icon, href, label }) => (
+              {([
+                { brand: 'facebook' as const,  href: '#',                           label: 'Facebook'  },
+                { brand: 'instagram' as const, href: '#',                           label: 'Instagram' },
+                { brand: 'youtube' as const,   href: '#',                           label: 'YouTube'   },
+                { brand: 'whatsapp' as const,  href: getWhatsAppGroupHref(), label: 'WhatsApp'  },
+              ]).map(({ brand, href, label }) => (
                 <Link key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined}
                   aria-label={label}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-200 hover:scale-110"
-                  style={{ background: 'rgba(201,151,58,0.22)', color: '#E8B84B', border: '1px solid rgba(201,151,58,0.35)' }}>
-                  <Icon className="w-4 h-4" />
+                  className="w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-200 hover:scale-110 bg-white/95 shadow-sm"
+                  style={{ border: '1px solid rgba(201,151,58,0.35)' }}>
+                  <BrandMark brand={brand} size={18} />
                 </Link>
               ))}
             </div>
@@ -103,7 +103,7 @@ export default async function Footer() {
               </h4>
               <div className="space-y-3 text-xs">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[var(--church-gold)] mt-0.5 flex-shrink-0" />
+                  <SiteIcon icon="mapPin" size={18} className="mt-0.5 flex-shrink-0" />
                   <div className="text-white/70 leading-relaxed">
                     <p className="text-white/90 font-medium">{t('address1')}</p>
                     <p>{t('address2')}</p>
@@ -111,11 +111,11 @@ export default async function Footer() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-[var(--church-gold)] flex-shrink-0" />
+                  <SiteIcon icon="phone" size={18} className="flex-shrink-0" />
                   <p className="text-white/70">+237 6 78 34 60 11</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-[var(--church-gold)] flex-shrink-0" />
+                  <SiteIcon icon="email" size={18} className="flex-shrink-0" />
                   <p className="text-white/70">descieux758@gmail.com</p>
                 </div>
               </div>

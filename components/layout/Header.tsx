@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Menu, X, Heart, Users, Calendar, MessageSquare,
-  Phone, Home, ChevronRight, Flame, Bell, Globe, HandHeart, Sparkles,
+  Phone, Home, ChevronRight, Bell, Globe, HandHeart, Sparkles,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import ChurchLogo from '@/components/ChurchLogo';
 
 // ─── colour tokens ────────────────────────────────────────────────────────────
 const GOLD        = '#C9973A';
@@ -36,32 +36,6 @@ const nav = [
   { key: 'network',     href: '/network',     icon: Globe },
   { key: 'contact',     href: '/contact',     icon: Phone },
 ] as const;
-
-// ─── Logo ─────────────────────────────────────────────────────────────────────
-function LogoMark({ size = 40 }: { size?: number }) {
-  const [err, setErr] = useState(false);
-  return err ? (
-    <div
-      className="rounded-full flex items-center justify-center flex-shrink-0"
-      style={{
-        width: size, height: size,
-        background: `linear-gradient(135deg,${GOLD},${GOLD_LIGHT})`,
-      }}
-    >
-      <Flame style={{ width: size * 0.5, height: size * 0.5, color: '#1C1917' }} />
-    </div>
-  ) : (
-    <Image
-      src="/yaounde-church-logo.png"
-      alt="ÉPUC Nkoabang"
-      width={size}
-      height={size}
-      className="rounded-full flex-shrink-0 object-cover"
-      onError={() => setErr(true)}
-      priority
-    />
-  );
-}
 
 // ─── component ────────────────────────────────────────────────────────────────
 export default function Header({ locale }: { locale: string }) {
@@ -106,14 +80,14 @@ export default function Header({ locale }: { locale: string }) {
           boxShadow: scrolled ? '0 2px 28px rgba(0,0,0,0.50)' : 'none',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-8">
-          <div className="flex items-center" style={{ height: 72, gap: 0 }}>
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 w-full min-w-0">
+          <div className="flex items-center min-w-0" style={{ height: 72, gap: 0 }}>
 
             {/* ── Logo (far left) ──────────────────────────────────────────── */}
-            <Link href={link('/')} className="flex items-center gap-3 flex-shrink-0 py-3 mr-auto lg:mr-0">
-              <LogoMark size={40} />
-              <div>
-                <p className="font-heading font-bold text-white text-sm sm:text-base leading-tight tracking-wide">
+            <Link href={link('/')} className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-[55%] sm:max-w-none flex-shrink py-3 mr-auto lg:mr-0">
+              <ChurchLogo size={36} priority />
+              <div className="min-w-0">
+                <p className="font-heading font-bold text-white text-xs sm:text-base leading-tight tracking-wide truncate">
                   ÉPUC NKOABANG
                 </p>
                 <p
@@ -253,7 +227,7 @@ export default function Header({ locale }: { locale: string }) {
           style={{ borderBottom: `1px solid ${WHITE_10}` }}
         >
           <div className="flex items-center gap-3">
-            <LogoMark size={36} />
+            <ChurchLogo size={36} priority />
             <div>
               <p className="font-bold text-white text-sm leading-tight">ÉPUC Nkoabang</p>
               <p className="text-[9px] font-medium tracking-widest uppercase" style={{ color: GOLD_DIM }}>
