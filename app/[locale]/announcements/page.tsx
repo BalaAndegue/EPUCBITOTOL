@@ -7,10 +7,9 @@ import { getAnnouncements } from '@/app/actions';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { pick } from '@/lib/i18n-pick';
+import { getWhatsAppGroupHref } from '@/lib/site-links';
 
-const IMG = {
-  hero: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1400&auto=format&fit=crop',
-};
+import { siteImages } from '@/lib/site-images';
 
 export default function Announcements() {
   const locale = (useParams()?.locale as string) || 'fr';
@@ -26,21 +25,22 @@ export default function Announcements() {
   }, []);
 
   return (
-    <div className="pt-20 min-h-screen" style={{ background: 'var(--church-cream)' }}>
+    <div className="w-full min-w-0" style={{ background: 'var(--church-cream)' }}>
 
       {/* HERO */}
-      <section className="relative h-52 sm:h-64 overflow-hidden">
-        <img src={IMG.hero} alt="" className="img-section" />
+      <section className="hero-band">
+        <img src={siteImages.wa05} alt="" className="img-section object-cover"
+          onError={(e) => { (e.target as HTMLImageElement).src = siteImages.waHero; }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(7,10,20,.92) 0%, rgba(7,10,20,.40) 70%, transparent 100%)' }} />
-        <div className="absolute bottom-0 left-0 right-0 max-w-5xl mx-auto px-6 pb-7">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center"
+        <div className="hero-band-inner max-w-5xl">
+          <div className="flex flex-wrap items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{ background: 'rgba(201,151,58,0.18)', border: '1px solid rgba(201,151,58,0.3)' }}>
               <Bell className="w-5 h-5" style={{ color: '#C9973A' }} />
             </div>
             <span className="badge-gold">{t('badge')}</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-white">{t('title')}</h1>
+          <h1 className="font-display text-page-title font-semibold text-white">{t('title')}</h1>
           <p className="text-white/65 text-sm mt-1">{t('subtitle')}</p>
         </div>
       </section>
@@ -143,7 +143,7 @@ export default function Announcements() {
               <p className="font-semibold text-white text-sm">{t('whatsapp_title')}</p>
               <p className="text-white/65 text-xs mt-0.5">{t('whatsapp_desc')}</p>
             </div>
-            <a href="https://wa.me/+237699000000" target="_blank" rel="noopener noreferrer"
+            <a href={getWhatsAppGroupHref()} target="_blank" rel="noopener noreferrer"
               className="flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all"
               style={{ background: 'rgba(255,255,255,0.15)', color: 'white', border: '1px solid rgba(255,255,255,0.25)' }}>
               {t('whatsapp_btn')}
