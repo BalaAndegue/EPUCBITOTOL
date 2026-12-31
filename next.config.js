@@ -24,6 +24,8 @@ const nextConfig = {
       { source: '/:path*', headers: securityHeaders },
       // Le navigateur doit toujours vérifier s'il existe un service worker plus récent.
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      // Le suivi d'un don est personnel et doit toujours être à jour.
+      { source: '/:locale/donate/:ref', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
       { source: '/site/photos/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
     ];
   },

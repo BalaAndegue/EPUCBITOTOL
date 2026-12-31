@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import PageHeader from '@/components/PageHeader';
+import { paymentMode } from '@/lib/payments';
 import { pageMetadata } from '@/lib/seo';
 import { church } from '@/lib/site-config';
 
@@ -27,6 +28,7 @@ export default async function PrivacyPage({ params: { locale } }: Props) {
         <p>{t('analytics_text')}</p>
         <h2>{t('third_title')}</h2>
         <p>{t('third_text')}</p>
+        {paymentMode() !== 'off' && <p>{t('third_donations')}</p>}
         <h2>{t('rights_title')}</h2>
         <p>{t('rights_text', { email: church.emails[0], phone: church.phones[0].display })}</p>
       </div>

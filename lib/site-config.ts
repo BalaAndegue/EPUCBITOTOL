@@ -21,29 +21,3 @@ export const socialPages: { name: string; url: string | null }[] = [
   { name: 'YouTube', url: null },
   { name: 'Instagram', url: null },
 ];
-
-export type DonationMethod = {
-  id: 'mtn' | 'orange' | 'bank';
-  number: string;
-  holder: string | null;
-  extra: string | null;
-};
-
-/**
- * Moyens de don, lus dans les variables d'environnement (voir .env.example).
- * Un moyen sans numéro n'est pas affiché : mieux vaut rien qu'un mauvais compte.
- */
-export function getDonationMethods(): DonationMethod[] {
-  const read = (name: string) => process.env[name]?.trim() || null;
-  const methods: (Omit<DonationMethod, 'number'> & { number: string | null })[] = [
-    { id: 'mtn', number: read('DONATION_MTN_NUMBER'), holder: read('DONATION_MTN_NAME'), extra: null },
-    { id: 'orange', number: read('DONATION_ORANGE_NUMBER'), holder: read('DONATION_ORANGE_NAME'), extra: null },
-    {
-      id: 'bank',
-      number: read('DONATION_BANK_ACCOUNT'),
-      holder: read('DONATION_BANK_HOLDER'),
-      extra: read('DONATION_BANK_NAME'),
-    },
-  ];
-  return methods.filter((m): m is DonationMethod => m.number !== null);
-}

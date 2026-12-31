@@ -42,15 +42,26 @@ Sans `ADMIN_USERNAME`, `ADMIN_PASSWORD` et `JWT_SECRET`, la connexion à l'admin
 
 Sans ces variables, le formulaire propose au visiteur d'envoyer son message par WhatsApp.
 
-### Dons
+### Dons par MTN et Orange
 
-Une rubrique s'affiche sur la page « Faire un don » dès que son numéro est renseigné.
+Les dons passent par Fapshi (https://fapshi.com), une entreprise camerounaise. Le donateur choisit un montant sur le site, puis paie sur la page de Fapshi. Fapshi retient 3 % sur chaque don reçu.
+
+1. Ouvrez un compte sur https://dashboard.fapshi.com et demandez son activation. Il faut une pièce d'identité camerounaise, une adresse précise et le nom de la structure. Comptez environ 48 heures.
+2. Dans le tableau de bord de Fapshi : « Developers », puis « New Service ». Choisissez un service qui encaisse (collection).
+3. Ouvrez le service et copiez « apiuser » et « apikey » de la partie « API ». La clé ne s'affiche qu'une fois : gardez-la en lieu sûr.
+4. N'ajoutez aucune adresse IP autorisée dans Fapshi. Celles de Vercel changent, et les paiements seraient refusés.
+5. Réglez les variables ci-dessous sur Vercel, puis redéployez.
+6. Faites un don de 100 FCFA depuis `/fr/donate` et vérifiez qu'il apparaît dans le compte Fapshi.
 
 | Variable | Valeur |
 |---|---|
-| `DONATION_MTN_NUMBER`, `DONATION_MTN_NAME` | numéro MTN Mobile Money et nom affiché au moment du transfert |
-| `DONATION_ORANGE_NUMBER`, `DONATION_ORANGE_NAME` | numéro Orange Money et nom affiché |
-| `DONATION_BANK_ACCOUNT`, `DONATION_BANK_HOLDER`, `DONATION_BANK_NAME` | compte, titulaire et banque |
+| `FAPSHI_API_USER` | la valeur « apiuser » du service |
+| `FAPSHI_API_KEY` | la valeur « apikey » du service |
+| `FAPSHI_URL` | seulement pour un essai sans argent réel : `https://sandbox.fapshi.com`, avec les clés de la partie « Sandbox » |
+
+En mode essai, le numéro MTN 670000000 et le numéro Orange 690000000 réussissent ; 670000001 et 690000001 échouent.
+
+Sans clés, la page « Faire un don » invite à demander les coordonnées à l'église par WhatsApp ou par téléphone.
 
 ### Facultatives
 
@@ -70,6 +81,7 @@ Un envoi sur la branche `main` de GitHub déclenche la mise en ligne. `vercel.js
 1. Ouvrez `/fr/admin` : le tableau de bord indique ce qui est en place et ce qui reste à régler.
 2. Publiez une annonce, regardez-la sur `/fr/announcements`, puis supprimez-la.
 3. Envoyez-vous un message depuis `/fr/contact`.
+4. Si les dons sont branchés, faites un don de 100 FCFA depuis `/fr/donate`.
 
 ## Envoyer le verset du jour
 

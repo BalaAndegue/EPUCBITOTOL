@@ -1,12 +1,30 @@
 import 'server-only';
 import { isMailConfigured } from '@/lib/mailer';
-import { getDonationMethods } from '@/lib/site-config';
+import { paymentMode } from '@/lib/payments';
 
 export type StatusItem = { name: string; ok: boolean; detail: string };
 
+const donations: Record<ReturnType<typeof paymentMode>, StatusItem> = {
+  live: {
+    name: 'Dons',
+    ok: true,
+    detail: 'Les dons par MTN et Orange sont ouverts. Vous les retrouvez dans le compte Fapshi de l’église.',
+  },
+  test: {
+    name: 'Dons',
+    ok: false,
+    detail: 'Mode essai : aucun argent n’est encaissé. Pour ouvrir les dons, mettez les clés réelles et retirez FAPSHI_URL.',
+  },
+  off: {
+    name: 'Dons',
+    ok: false,
+    detail:
+      'Le paiement par MTN et Orange n’est pas branché. La page invite à demander les coordonnées à l’église. Variables : FAPSHI_API_USER et FAPSHI_API_KEY.',
+  },
+};
+
 /** Réglages à vérifier par l'administration. Aucune valeur secrète n'est renvoyée. */
 export function getSiteStatus(): StatusItem[] {
-  const donations = getDonationMethods().length;
   const sample = process.env.ADMIN_PASSWORD === 'epuc2026' || !process.env.ADMIN_PASSWORD;
 
   return [
@@ -18,14 +36,7 @@ export function getSiteStatus(): StatusItem[] {
           detail:
             'Aucun compte d’envoi. Le formulaire de contact propose WhatsApp à la place, et le verset ne peut pas être envoyé. Variables : SMTP_USER et SMTP_PASS.',
         },
-    donations > 0
-      ? { name: 'Dons', ok: true, detail: `${donations} moyen(s) de don affiché(s) sur la page Faire un don.` }
-      : {
-          name: 'Dons',
-          ok: false,
-          detail:
-            'Aucun numéro renseigné. La page invite à demander les coordonnées à l’église. Variables : DONATION_MTN_NUMBER, DONATION_ORANGE_NUMBER, DONATION_BANK_ACCOUNT.',
-        },
+    donations[paymentMode()],
     sample
       ? {
           name: 'Mot de passe',

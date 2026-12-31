@@ -32,7 +32,7 @@ Pour la mise en ligne, voir [README_DEPLOY.md](README_DEPLOY.md).
 | Les versets du jour | `lib/verses.ts` |
 | Les photos | `public/site/photos`, déclarées dans `lib/site-images.ts` |
 | Les couleurs | le début de `app/globals.css` |
-| Les numéros pour les dons | les variables `DONATION_*`, voir `README_DEPLOY.md` |
+| Le paiement des dons par MTN et Orange | les variables `FAPSHI_*`, voir `README_DEPLOY.md` ; le code est dans `lib/payments.ts` |
 
 Les annonces, événements, prédications, départements et témoignages se gèrent dans l'administration, sans toucher au code.
 

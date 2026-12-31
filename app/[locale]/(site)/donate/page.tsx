@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import BrandMark from '@/components/BrandMark';
+import ClientMessages from '@/components/ClientMessages';
+import DonationForm from '@/components/DonationForm';
 import PageHeader from '@/components/PageHeader';
+import { paymentMode } from '@/lib/payments';
 import { pageMetadata } from '@/lib/seo';
-import { church, getDonationMethods } from '@/lib/site-config';
+import { church } from '@/lib/site-config';
 import { getWhatsAppDirectHref } from '@/lib/site-links';
 
 type Props = { params: { locale: string } };
@@ -14,7 +16,7 @@ export function generateMetadata({ params }: Props) {
 export default async function DonatePage({ params: { locale } }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('Donate');
-  const methods = getDonationMethods();
+  const mode = paymentMode();
   const phone = church.phones[0];
 
   return (
@@ -22,37 +24,12 @@ export default async function DonatePage({ params: { locale } }: Props) {
       <PageHeader title={t('title')} lead={t('lead')} photo="priere-enfants" focus="48% 40%" />
 
       <div className="container-page section grid gap-x-16 gap-y-12 lg:grid-cols-[1.35fr_1fr]">
-        {methods.length > 0 ? (
+        {mode !== 'off' ? (
           <section>
-            <h2>{t('methods_title')}</h2>
-            <ul className="mt-6 border-t border-line">
-              {methods.map((method) => (
-                <li key={method.id} className="border-b border-line py-6">
-                  <h3 className="flex items-center gap-3">
-                    {method.id !== 'bank' && <BrandMark brand={method.id} size={32} />}
-                    {t(method.id)}
-                  </h3>
-                  {method.id !== 'bank' && <p className="mt-2">{t(`${method.id}_code`)}</p>}
-                  <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
-                    {method.extra && (
-                      <>
-                        <dt className="text-ink-soft">{t('bank_name')}</dt>
-                        <dd className="font-semibold">{method.extra}</dd>
-                      </>
-                    )}
-                    <dt className="text-ink-soft">{method.id === 'bank' ? t('account') : t('number')}</dt>
-                    <dd className="select-all break-all font-heading text-xl font-bold text-brand">{method.number}</dd>
-                    {method.holder && (
-                      <>
-                        <dt className="text-ink-soft">{t('holder')}</dt>
-                        <dd className="font-semibold">{method.holder}</dd>
-                      </>
-                    )}
-                  </dl>
-                  {method.holder && <p className="mt-2 text-ink-soft">{t('check')}</p>}
-                </li>
-              ))}
-            </ul>
+            <h2>{t('form_title')}</h2>
+            <ClientMessages namespaces={['Donate']}>
+              <DonationForm test={mode === 'test'} />
+            </ClientMessages>
           </section>
         ) : (
           <section className="self-start border-l-[6px] border-gold bg-paper p-6 sm:p-9">
