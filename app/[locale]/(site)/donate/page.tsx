@@ -1,7 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import BrandMark from '@/components/BrandMark';
 import ClientMessages from '@/components/ClientMessages';
 import DonationForm from '@/components/DonationForm';
 import PageHeader from '@/components/PageHeader';
+import PaymentMarks from '@/components/PaymentMarks';
 import { paymentMode } from '@/lib/payments';
 import { pageMetadata } from '@/lib/seo';
 import { church } from '@/lib/site-config';
@@ -33,8 +35,9 @@ export default async function DonatePage({ params: { locale } }: Props) {
           </section>
         ) : (
           <section className="self-start border-l-[6px] border-gold bg-paper p-6 sm:p-9">
-            <h2>{t('none_title')}</h2>
-            <p className="mt-3 text-lg">{t('none_text')}</p>
+            <h2>{t('form_title')}</h2>
+            <PaymentMarks size={60} className="mt-6 text-lg" />
+            <p className="mt-6 text-lg">{t('none_text')}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
               <a
                 href={getWhatsAppDirectHref(t('none_prefill'))}
@@ -42,6 +45,7 @@ export default async function DonatePage({ params: { locale } }: Props) {
                 rel="noopener noreferrer"
                 className="btn btn-primary"
               >
+                <BrandMark brand="whatsapp" size={20} />
                 {t('none_whatsapp')}
               </a>
               <a href={`tel:${phone.tel}`} className="link">

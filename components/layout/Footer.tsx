@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import BrandMark, { type BrandId } from '@/components/BrandMark';
 import CookieSettingsButton from '@/components/CookieSettingsButton';
 import NewsletterForm from '@/components/NewsletterForm';
+import PaymentMarks from '@/components/PaymentMarks';
 import { church, socialPages } from '@/lib/site-config';
 import { getWhatsAppGroupHref } from '@/lib/site-links';
 import { fixedGatherings } from '@/lib/schedule';
@@ -55,12 +56,16 @@ export default async function Footer() {
             {social.map(({ name, url }) => (
               <li key={name}>
                 <a href={url} target="_blank" rel="noopener noreferrer" className={`flex min-h-[2.25rem] items-center gap-2 ${link}`}>
-                  <BrandMark brand={name.toLowerCase() as BrandId} size={20} className="invert" />
+                  <BrandMark brand={name.toLowerCase() as BrandId} size={22} />
                   {name}
                 </a>
               </li>
             ))}
           </ul>
+          <Link href={`/${locale}/donate`} className={`mt-6 block font-bold text-gold ${link}`}>
+            {nav('donate')}
+          </Link>
+          <PaymentMarks size={36} className="mt-3 gap-x-5 font-normal" />
         </div>
 
         <div>

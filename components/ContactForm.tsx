@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import BrandMark from '@/components/BrandMark';
 import { getWhatsAppDirectHref } from '@/lib/site-links';
 
 type Failure = 'invalid' | 'rate_limited' | 'server';
@@ -66,6 +67,7 @@ export default function ContactForm() {
               rel="noopener noreferrer"
               className="btn btn-outline btn-sm mt-4"
             >
+              <BrandMark brand="whatsapp" size={20} />
               {t('error_whatsapp')}
             </a>
           )}

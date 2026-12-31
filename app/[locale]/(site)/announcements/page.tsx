@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import AttachedFiles from '@/components/AttachedFiles';
+import BrandMark from '@/components/BrandMark';
 import ClientMessages from '@/components/ClientMessages';
 import PageHeader from '@/components/PageHeader';
 import { getAnnouncements } from '@/lib/content';
@@ -47,8 +48,9 @@ export default async function AnnouncementsPage({ params: { locale } }: Props) {
                         href={getWhatsAppShareHref(`${title}\n${pageUrl}#${item.id}`)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="link"
+                        className="link inline-flex items-center gap-2"
                       >
+                        <BrandMark brand="whatsapp" size={20} />
                         {t('share')}
                       </a>
                     </p>
@@ -67,6 +69,7 @@ export default async function AnnouncementsPage({ params: { locale } }: Props) {
             <p className="mt-2 text-lg text-ink-soft">{t('wa_desc')}</p>
           </div>
           <a href={getWhatsAppGroupHref()} target="_blank" rel="noopener noreferrer" className="btn btn-primary shrink-0">
+            <BrandMark brand="whatsapp" size={20} />
             {common('whatsapp_join')}
           </a>
         </div>

@@ -1,7 +1,7 @@
 {
   "Meta": {
     "home_title": "ÉPUC Nkoabang, Église Pentecôtiste Unie du Cameroun à Yaoundé",
-    "home_desc": "Assemblée de Nkoabang, à l’entrée de l’école de Bittotol. Photos, leçons de l’école du dimanche, prédications et horaires.",
+    "home_desc": "Assemblée de Nkoabang, à l’entrée de l’école de Bitotol. Photos, leçons de l’école du dimanche, prédications et horaires.",
     "about_title": "À propos",
     "about_desc": "La mission, la doctrine et la devise de l’assemblée de Nkoabang, membre de l’Église Pentecôtiste Unie du Cameroun.",
     "activities_title": "Activités en images",
@@ -156,7 +156,7 @@
     "prayer_desc": "Écrivez-nous ce que vous portez."
   },
   "Access": {
-    "address": "Entrée École, Bittotol, Nkoabang",
+    "address": "Entrée école Bitotol, Nkoabang",
     "landmark": "Avant le 10e arrêt en venant de Biteng",
     "city": "Yaoundé, Cameroun",
     "how_title": "Venir depuis Biteng",
@@ -286,9 +286,9 @@
     "lead": "Merci de soutenir l’assemblée de Nkoabang.",
     "verse": "Que chacun donne comme il l’a résolu en son cœur, sans tristesse ni contrainte ; car Dieu aime celui qui donne avec joie.",
     "verse_ref": "2 Corinthiens 9:7",
-    "form_title": "Donner par MTN ou Orange",
-    "mtn": "MTN Mobile Money",
-    "orange": "Orange Money",
+    "form_title": "Donner par MTN MoMo ou Orange Money",
+    "momo": "MTN MoMo",
+    "orangeMoney": "Orange Money",
     "amount": "Montant en FCFA",
     "amount_hint": "{min} au minimum.",
     "amount_error": "Indiquez un montant entier, de {min} à {max}. Pour un don plus important, appelez-nous.",
@@ -302,7 +302,6 @@
     "error_title": "La page de paiement ne s’est pas ouverte",
     "error_server": "Le service de paiement ne répond pas pour l’instant. Réessayez dans quelques minutes, ou demandez à l’église comment donner.",
     "error_rate_limited": "Trop de demandes arrivent en même temps. Réessayez dans quelques minutes.",
-    "none_title": "Demandez-nous les coordonnées",
     "none_text": "Pour éviter toute erreur de destinataire, l’église vous donne elle-même les numéros à utiliser.",
     "none_whatsapp": "Demander sur WhatsApp",
     "none_prefill": "Bonjour, je souhaite faire un don à l’ÉPUC Nkoabang. Pouvez-vous m’indiquer comment procéder ?",
@@ -340,7 +339,7 @@
     "versions_title": "Choisir une version",
     "lang_fr": "Français",
     "lang_en": "Anglais",
-    "read": "Lire en ligne",
+    "read_on": "Lire sur {site}",
     "download": "Télécharger le PDF (12 Mo)",
     "lsg_desc": "Traduction de 1910, la plus lue dans les églises francophones d’Afrique.",
     "neg_desc": "La Segond révisée en 1979, au vocabulaire mis à jour.",
@@ -351,9 +350,7 @@
     "apps_title": "Lire sans connexion",
     "apps_desc": "Ces applications gratuites gardent la Bible sur votre téléphone. Téléchargez une version quand vous avez du réseau.",
     "app_youversion": "Des versions dans de nombreuses langues, avec lecture audio pour certaines.",
-    "app_olivetree": "Une application tournée vers l’étude, avec notes et surlignage.",
-    "android": "Android",
-    "iphone": "iPhone"
+    "app_olivetree": "Une application tournée vers l’étude, avec notes et surlignage."
   },
   "Messages": {
     "title": "Prédications",
@@ -388,7 +385,7 @@
     "cities_title": "Les villes",
     "yaounde": "Yaoundé",
     "yaounde_region": "Région du Centre",
-    "yaounde_text": "L’assemblée de Nkoabang, à l’entrée de l’école de Bittotol.",
+    "yaounde_text": "L’assemblée de Nkoabang, à l’entrée de l’école de Bitotol.",
     "douala": "Douala",
     "douala_region": "Région du Littoral",
     "douala_text": "Écrivez-nous pour être mis en relation avec les responsables sur place.",
@@ -516,7 +513,7 @@
     "lead": "Qui publie ce site et qui l’héberge.",
     "publisher_title": "Éditeur",
     "publisher_text": "Église Pentecôtiste Unie Internationale, Les Pentecôtistes Unicitaires de Yaoundé. Récépissé n° {number} du 21 décembre 2006.",
-    "publisher_address": "Entrée École, Bittotol, Yaoundé, Cameroun. B.P. {poBox} Yaoundé.",
+    "publisher_address": "Entrée école Bitotol, Yaoundé, Cameroun. B.P. {poBox} Yaoundé.",
     "publisher_contact": "Téléphone : {phone}. Email : {email}.",
     "host_title": "Hébergeur",
     "host_text": "Vercel Inc., États-Unis, vercel.com.",

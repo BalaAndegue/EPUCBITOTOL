@@ -63,14 +63,14 @@ export function verseEmail({
   const phone = church.phones[0].display;
   return {
     subject: `Verset du ${date} : ${fr.ref}`,
-    text: `${fr.text}\n${fr.ref}\n\n${en.text}\n${en.ref}\n\nLire la Bible : ${siteUrl}/fr/bibles\nRead the Bible: ${siteUrl}/en/bibles\n\nÉPUC Nkoabang, Entrée École, Bittotol, Yaoundé. ${phone}\nSe désabonner / Unsubscribe : ${unsubscribeUrl}`,
+    text: `${fr.text}\n${fr.ref}\n\n${en.text}\n${en.ref}\n\nLire la Bible : ${siteUrl}/fr/bibles\nRead the Bible: ${siteUrl}/en/bibles\n\nÉPUC Nkoabang, Entrée école Bitotol, Yaoundé. ${phone}\nSe désabonner / Unsubscribe : ${unsubscribeUrl}`,
     html: frame(
       `<p style="margin:0 0 16px">${escapeHtml(date)}</p>
 ${verseBlock(fr)}
 ${verseBlock(en)}
 <p style="margin:0"><a href="${siteUrl}/fr/bibles" style="color:#4b1d7a;font-weight:bold">Lire la Bible en ligne</a><br>
 <a href="${siteUrl}/en/bibles" style="color:#4b1d7a;font-weight:bold">Read the Bible online</a></p>`,
-      `ÉPUC Nkoabang, Entrée École, Bittotol, Yaoundé. ${phone}<br>
+      `ÉPUC Nkoabang, Entrée école Bitotol, Yaoundé. ${phone}<br>
 <a href="${escapeHtml(unsubscribeUrl)}" style="color:#4b1d7a">Se désabonner / Unsubscribe</a>`
     ),
   };

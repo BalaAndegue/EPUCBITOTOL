@@ -339,6 +339,12 @@
     background: var(--violet-soft);
   }
 
+  /* Couverture d'une traduction de la Bible, avec son sigle. */
+  .bible-cover {
+    @apply grid h-[4.5rem] w-[3.4rem] shrink-0 place-items-center rounded-l-sm rounded-r-md bg-brand-deep font-heading text-[1.0625rem] font-bold text-gold;
+    box-shadow: inset 5px 0 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px var(--gold);
+  }
+
   .prose-page {
     @apply max-w-[68ch];
   }

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import AttachedFiles from '@/components/AttachedFiles';
+import BrandMark, { videoBrand } from '@/components/BrandMark';
 import Icon from '@/components/Icon';
 import type { SermonItem } from '@/lib/content';
 import { formatDate } from '@/lib/dates';
@@ -25,6 +26,7 @@ function Sermon({ sermon }: { sermon: SermonItem }) {
   const verses = pick(sermon.verses, sermon.verses_en, locale);
   const description = pick(sermon.description, sermon.description_en, locale);
   const embed = getEmbeddedVideoUrl(sermon.videoUrl);
+  const brand = sermon.videoUrl ? videoBrand(sermon.videoUrl) : null;
 
   return (
     <li id={sermon.id} className="grid gap-x-10 gap-y-3 border-b border-line py-8 md:grid-cols-[13rem_1fr]">
@@ -41,11 +43,13 @@ function Sermon({ sermon }: { sermon: SermonItem }) {
           <div className="mt-5 flex flex-wrap items-center gap-4">
             {embed && (
               <button type="button" onClick={() => setPlaying((value) => !value)} aria-expanded={playing} className="btn btn-primary btn-sm">
+                {brand && <BrandMark brand={brand} size={20} />}
                 {playing ? t('watch_close') : t('watch')}
               </button>
             )}
             {sermon.videoUrl && !embed && (
               <a href={sermon.videoUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                {brand && <BrandMark brand={brand} size={20} />}
                 {t('watch_external')}
               </a>
             )}

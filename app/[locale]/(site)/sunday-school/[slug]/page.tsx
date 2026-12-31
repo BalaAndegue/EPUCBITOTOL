@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import AttachedFiles, { documentLink, DocumentLink } from '@/components/AttachedFiles';
+import BrandMark from '@/components/BrandMark';
 import ClientMessages from '@/components/ClientMessages';
 import { useDocumentLabel } from '@/components/LessonCard';
 import RichText from '@/components/RichText';
@@ -119,6 +120,7 @@ export default async function LessonPage({ params: { locale, slug } }: Props) {
             )}
             <p>
               <a href={getWhatsAppShareHref(`${title}\n${getSiteUrl()}${address}`)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                <BrandMark brand="whatsapp" size={20} />
                 {t('share')}
               </a>
             </p>

@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import AlbumCard from '@/components/AlbumCard';
+import BrandMark from '@/components/BrandMark';
 import ClientMessages from '@/components/ClientMessages';
 import EventList from '@/components/EventList';
 import LessonCard from '@/components/LessonCard';
+import PaymentMarks from '@/components/PaymentMarks';
 import Photo from '@/components/Photo';
 import ScheduleList from '@/components/ScheduleList';
 import TestimonialForm from '@/components/TestimonialForm';
@@ -27,12 +29,13 @@ const offers = [1, 2, 3, 4, 5, 6] as const;
 
 export default async function HomePage({ params: { locale } }: Props) {
   setRequestLocale(locale);
-  const [t, schedule, access, common, announcementsText] = await Promise.all([
+  const [t, schedule, access, common, announcementsText, donate] = await Promise.all([
     getTranslations('Home'),
     getTranslations('Schedule'),
     getTranslations('Access'),
     getTranslations('Common'),
     getTranslations('Announcements'),
+    getTranslations('Donate'),
   ]);
   const [albums, lessons, events, announcements, sermons, testimonials] = await Promise.all([
     getAlbums(),
@@ -121,7 +124,8 @@ export default async function HomePage({ params: { locale } }: Props) {
               <a href={`tel:${church.phones[0].tel}`} className="block font-heading text-xl font-bold leading-snug hover:underline">
                 {church.phones[0].display}
               </a>
-              <a href={getWhatsAppGroupHref()} target="_blank" rel="noopener noreferrer" className="link">
+              <a href={getWhatsAppGroupHref()} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-2">
+                <BrandMark brand="whatsapp" size={20} />
                 {common('whatsapp_join')}
               </a>
             </dd>
@@ -297,6 +301,19 @@ export default async function HomePage({ params: { locale } }: Props) {
               <TestimonialForm />
             </ClientMessages>
           </div>
+        </div>
+      </section>
+
+      <section className="border-y border-line bg-white">
+        <div className="container-page flex flex-wrap items-center justify-between gap-x-14 gap-y-7 py-10 sm:py-12">
+          <div>
+            <h2>{donate('title')}</h2>
+            <p className="mt-2 text-lg text-ink-soft">{donate('lead')}</p>
+          </div>
+          <PaymentMarks className="text-lg" />
+          <Link href={`/${locale}/donate`} className="btn btn-primary">
+            {donate('title')}
+          </Link>
         </div>
       </section>
 

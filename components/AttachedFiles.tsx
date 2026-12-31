@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
+import FileMark from '@/components/FileMark';
 import Gallery from '@/components/Gallery';
 import { extensionOf, formatDuration, formatSize, type AttachedFile } from '@/lib/files';
 
@@ -21,7 +22,7 @@ export function DocumentLink({ file, label }: { file: AttachedFile; label?: stri
       {...documentLink(file)}
       className="group flex min-h-[3.25rem] items-center gap-4 rounded-lg border border-line bg-white px-4 py-3 hover:border-brand"
     >
-      <span className="w-14 shrink-0 rounded bg-brand-soft py-1 text-center text-sm font-bold uppercase text-brand-deep">{extensionOf(file.url)}</span>
+      <FileMark extension={extensionOf(file.url)} />
       <span className="min-w-0">
         <span className="block break-words font-semibold leading-snug text-brand group-hover:underline">{label ?? (file.caption || file.name)}</span>
         <span className="block text-[0.9375rem] text-ink-soft">{formatSize(file.size, locale)}</span>

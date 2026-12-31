@@ -1,7 +1,7 @@
 {
   "Meta": {
     "home_title": "EPUC Nkoabang, United Pentecostal Church of Cameroon in Yaounde",
-    "home_desc": "Nkoabang assembly, at Entrée École in Bittotol. Photos, Sunday school lessons, sermons and times.",
+    "home_desc": "Nkoabang assembly, at Entrée École in Bitotol. Photos, Sunday school lessons, sermons and times.",
     "about_title": "About",
     "about_desc": "The mission, doctrine and motto of the Nkoabang assembly, part of the United Pentecostal Church of Cameroon.",
     "activities_title": "Activities in pictures",
@@ -156,7 +156,7 @@
     "prayer_desc": "Tell us what is on your heart."
   },
   "Access": {
-    "address": "Entrée École, Bittotol, Nkoabang",
+    "address": "Entrée école Bitotol, Nkoabang",
     "landmark": "Before the 10th stop coming from Biteng",
     "city": "Yaounde, Cameroon",
     "how_title": "Coming from Biteng",
@@ -286,9 +286,9 @@
     "lead": "Thank you for supporting the Nkoabang assembly.",
     "verse": "Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.",
     "verse_ref": "2 Corinthians 9:7",
-    "form_title": "Give with MTN or Orange",
-    "mtn": "MTN Mobile Money",
-    "orange": "Orange Money",
+    "form_title": "Give by MTN MoMo or Orange Money",
+    "momo": "MTN MoMo",
+    "orangeMoney": "Orange Money",
     "amount": "Amount in FCFA",
     "amount_hint": "{min} minimum.",
     "amount_error": "Enter a whole amount, from {min} to {max}. For a larger gift, call us.",
@@ -302,7 +302,6 @@
     "error_title": "The payment page did not open",
     "error_server": "The payment service is not responding right now. Try again in a few minutes, or ask the church how to give.",
     "error_rate_limited": "Too many requests are arriving at the same time. Try again in a few minutes.",
-    "none_title": "Ask us for the details",
     "none_text": "To avoid any mistake about the recipient, the church gives you the numbers to use itself.",
     "none_whatsapp": "Ask on WhatsApp",
     "none_prefill": "Hello, I would like to give to EPUC Nkoabang. Could you tell me how to proceed?",
@@ -340,7 +339,7 @@
     "versions_title": "Choose a version",
     "lang_fr": "French",
     "lang_en": "English",
-    "read": "Read online",
+    "read_on": "Read on {site}",
     "download": "Download the PDF (12 MB)",
     "lsg_desc": "The 1910 translation, the most widely read in French-speaking African churches.",
     "neg_desc": "The Segond revised in 1979, with updated vocabulary.",
@@ -351,9 +350,7 @@
     "apps_title": "Read offline",
     "apps_desc": "These free apps keep the Bible on your phone. Download a version while you have a connection.",
     "app_youversion": "Versions in many languages, some with audio.",
-    "app_olivetree": "An app made for study, with notes and highlighting.",
-    "android": "Android",
-    "iphone": "iPhone"
+    "app_olivetree": "An app made for study, with notes and highlighting."
   },
   "Messages": {
     "title": "Sermons",
@@ -388,7 +385,7 @@
     "cities_title": "The cities",
     "yaounde": "Yaounde",
     "yaounde_region": "Centre Region",
-    "yaounde_text": "The Nkoabang assembly, at Entrée École in Bittotol.",
+    "yaounde_text": "The Nkoabang assembly, at Entrée École in Bitotol.",
     "douala": "Douala",
     "douala_region": "Littoral Region",
     "douala_text": "Write to us and we will put you in touch with the local leaders.",
@@ -516,7 +513,7 @@
     "lead": "Who publishes this site and who hosts it.",
     "publisher_title": "Publisher",
     "publisher_text": "United Pentecostal Church International, The Oneness Pentecostals of Yaounde. Registration No. {number}, 21 December 2006.",
-    "publisher_address": "Entrée École, Bittotol, Yaounde, Cameroon. P.O. Box {poBox} Yaounde.",
+    "publisher_address": "Entrée école Bitotol, Yaounde, Cameroon. P.O. Box {poBox} Yaounde.",
     "publisher_contact": "Phone: {phone}. Email: {email}.",
     "host_title": "Host",
     "host_text": "Vercel Inc., United States, vercel.com.",

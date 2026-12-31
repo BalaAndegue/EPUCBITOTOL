@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import BrandMark from '@/components/BrandMark';
+import PaymentMarks from '@/components/PaymentMarks';
 import { formatAmount, MAX_DONATION, MAX_NOTE, MIN_DONATION, parseAmount } from '@/lib/donation';
 import { getWhatsAppDirectHref } from '@/lib/site-links';
 
@@ -67,6 +68,7 @@ export default function DonationForm({ test }: { test: boolean }) {
             rel="noopener noreferrer"
             className="btn btn-outline btn-sm mt-4"
           >
+            <BrandMark brand="whatsapp" size={20} />
             {t('none_whatsapp')}
           </a>
         </div>
@@ -74,14 +76,7 @@ export default function DonationForm({ test }: { test: boolean }) {
 
       {test && <p className="border-l-4 border-gold bg-paper p-4 font-semibold">{t('test')}</p>}
 
-      <ul className="flex flex-wrap gap-x-8 gap-y-3">
-        {(['mtn', 'orange'] as const).map((brand) => (
-          <li key={brand} className="flex items-center gap-3 font-semibold">
-            <BrandMark brand={brand} size={36} />
-            {t(brand)}
-          </li>
-        ))}
-      </ul>
+      <PaymentMarks />
 
       <div>
         <label htmlFor="don-montant" className="label">

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import AlbumCard from '@/components/AlbumCard';
+import BrandMark from '@/components/BrandMark';
 import ClientMessages from '@/components/ClientMessages';
 import Gallery from '@/components/Gallery';
 import { getAlbum, getAlbums } from '@/lib/content';
@@ -73,6 +74,7 @@ export default async function AlbumPage({ params: { locale, slug } }: Props) {
             rel="noopener noreferrer"
             className="btn btn-primary"
           >
+            <BrandMark brand="whatsapp" size={20} />
             {t('share')}
           </a>
         </p>

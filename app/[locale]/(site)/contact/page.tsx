@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import BrandMark from '@/components/BrandMark';
 import ClientMessages from '@/components/ClientMessages';
 import ContactForm from '@/components/ContactForm';
 import PageHeader from '@/components/PageHeader';
@@ -103,7 +104,8 @@ export default async function ContactPage({ params: { locale } }: Props) {
           className="block h-[24rem] w-full border-0 bg-paper sm:h-[28rem]"
         />
         <p className="container-page py-4">
-          <a href={church.mapUrl} target="_blank" rel="noopener noreferrer" className="link">
+          <a href={church.mapUrl} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-2">
+            <BrandMark brand="googleMaps" size={22} />
             {access('map_link')}
           </a>
         </p>
