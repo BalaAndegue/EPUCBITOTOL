@@ -9,10 +9,10 @@ import { verseOfTheDay } from '@/lib/verses';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'bibles', '/bibles');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'bibles', '/bibles');
 }
 
 const gateway = (book: string, version: string) =>
@@ -72,7 +72,8 @@ const apps = [
   },
 ] as const;
 
-export default async function BiblesPage({ params: { locale } }: Props) {
+export default async function BiblesPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Bibles');
   const verse = verseOfTheDay(locale);

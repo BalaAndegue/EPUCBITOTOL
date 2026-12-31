@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
+import { usePageState } from '@/lib/use-page-state';
 
 /** Au-delà, la navigation a été abandonnée : la barre ne doit pas rester affichée. */
 const GIVE_UP = 30_000;
@@ -11,16 +11,13 @@ const GIVE_UP = 30_000;
  * connexion lente et le visiteur croit que le lien ne marche pas.
  */
 export default function PageProgress() {
-  const pathname = usePathname();
-  const [waiting, setWaiting] = useState(false);
-
-  useEffect(() => setWaiting(false), [pathname]);
+  const [waiting, setWaiting] = usePageState();
 
   useEffect(() => {
     if (!waiting) return;
     const timer = setTimeout(() => setWaiting(false), GIVE_UP);
     return () => clearTimeout(timer);
-  }, [waiting]);
+  }, [waiting, setWaiting]);
 
   useEffect(() => {
     // Next.js annule le chargement habituel des liens qu'il ouvre lui-même ; pour les autres, le navigateur montre l'attente.
@@ -31,7 +28,7 @@ export default function PageProgress() {
     };
     window.addEventListener('click', onClick);
     return () => window.removeEventListener('click', onClick);
-  }, []);
+  }, [setWaiting]);
 
   return waiting ? <div aria-hidden="true" className="page-progress" /> : null;
 }

@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: { redirect?: string | string[] } }) {
-  const wanted = String(searchParams.redirect ?? '');
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ redirect?: string | string[] }> }) {
+  const wanted = String((await searchParams).redirect ?? '');
   const target = /^\/fr\/admin(\/[a-z]+)?$/.test(wanted) && wanted !== '/fr/admin/login' ? wanted : '/fr/admin';
   if (await isAdmin()) redirect(target);
 

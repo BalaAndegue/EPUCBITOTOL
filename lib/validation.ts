@@ -1,7 +1,7 @@
 import 'server-only';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { cleanRichText } from '@/lib/rich-text';
+import { cleanRichText, MAX_RICH_TEXT, richTextToPlain } from '@/lib/rich-text';
 
 export function isEmail(value: string): boolean {
   return value.length <= 254 && z.string().email().safeParse(value).success;
@@ -35,12 +35,12 @@ const optionalDay = z.union([z.literal('').transform(() => null), day]);
 
 const richText = (label: string) =>
   z.unknown().transform((value, context) => {
-    try {
-      return cleanRichText(value) ?? Prisma.DbNull;
-    } catch {
+    const text = cleanRichText(value);
+    if (richTextToPlain(text).length > MAX_RICH_TEXT) {
       context.addIssue({ code: 'custom', message: `Le champ « ${label} » est trop long.` });
       return z.NEVER;
     }
+    return text ?? Prisma.DbNull;
   });
 
 /** Fichiers joints à un contenu, dans l'ordre d'affichage. */

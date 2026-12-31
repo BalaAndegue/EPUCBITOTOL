@@ -6,7 +6,7 @@ import { toFileInfo, type AttachedFile } from '@/lib/files';
 import { prisma } from '@/lib/prisma';
 import type { RichNode } from '@/lib/rich-text';
 
-/** À vider (revalidateTag) après chaque publication. */
+/** À vider (updateTag) après chaque publication. */
 export const CONTENT_TAG = 'contenu';
 
 const version = process.env.VERCEL_GIT_COMMIT_SHA ?? 'local';

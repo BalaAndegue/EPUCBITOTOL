@@ -3,13 +3,14 @@ import PageHeader from '@/components/PageHeader';
 import { pageMetadata } from '@/lib/seo';
 import { church } from '@/lib/site-config';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'legal', '/legal');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'legal', '/legal');
 }
 
-export default async function LegalPage({ params: { locale } }: Props) {
+export default async function LegalPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Legal');
 

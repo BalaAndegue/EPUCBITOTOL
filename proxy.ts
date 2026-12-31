@@ -5,7 +5,7 @@ import { defaultLocale, locales } from '@/lib/locales';
 
 const intlMiddleware = createMiddleware({ locales, defaultLocale, localeDetection: false });
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const admin = /^\/(fr|en)\/admin(\/.*)?$/.exec(pathname);
 

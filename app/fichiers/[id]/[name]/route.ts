@@ -20,14 +20,15 @@ type Target = { key: string; tag: string; type: string; address: string };
 
 const notFound = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'public, s-maxage=60' } });
 
-export async function GET(request: Request, { params }: { params: { id: string; name: string } }) {
-  const format = formats[extensionOf(params.name)];
-  if (!format || !/^[0-9a-f]{24}$/.test(params.id) || !/^[a-z0-9-]+\.[a-z0-9]+$/.test(params.name)) return notFound();
+export async function GET(request: Request, { params }: { params: Promise<{ id: string; name: string }> }) {
+  const { id, name } = await params;
+  const format = formats[extensionOf(name)];
+  if (!format || !/^[0-9a-f]{24}$/.test(id) || !/^[a-z0-9-]+\.[a-z0-9]+$/.test(name)) return notFound();
 
   const url = new URL(request.url);
   const target: Target = {
-    key: `${params.id}/${params.name}`,
-    tag: `fichier-${params.id}`,
+    key: `${id}/${name}`,
+    tag: `fichier-${id}`,
     type: format.type,
     address: url.origin + url.pathname,
   };
@@ -59,7 +60,7 @@ async function sendWhole(target: Target): Promise<Response> {
   return sendAll(target, size);
 }
 
-async function readBlock(target: Target, index: number): Promise<{ bytes: Uint8Array; total: number } | null> {
+async function readBlock(target: Target, index: number): Promise<{ bytes: Uint8Array<ArrayBuffer>; total: number } | null> {
   const object = await readObject(target.key, `bytes=${index * BLOCK}-${(index + 1) * BLOCK - 1}`);
   if (!object) return null;
   const bytes = new Uint8Array(await object.arrayBuffer());

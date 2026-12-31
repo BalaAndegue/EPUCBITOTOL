@@ -13,7 +13,8 @@ export const photos = {
 
 export type PhotoName = keyof typeof photos;
 
+/** Adresses déjà encodées : Next.js ne trouve pas un fichier dont l'adresse contient un « & » tel quel. */
 export const documents = {
-  upciPolicyFr: '/documents/UPCI Cameroon Platform policy_French.docx',
-  handoutFrEn: '/documents/YDE CHURCH ADVERT HANDOUT_FR&ENG_Church.docx',
+  upciPolicyFr: '/documents/UPCI%20Cameroon%20Platform%20policy_French.docx',
+  handoutFrEn: '/documents/YDE%20CHURCH%20ADVERT%20HANDOUT_FR%26ENG_Church.docx',
 } as const;

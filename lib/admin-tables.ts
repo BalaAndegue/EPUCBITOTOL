@@ -1,5 +1,5 @@
 import 'server-only';
-import type { ZodTypeAny } from 'zod';
+import type { ZodType } from 'zod';
 import type { SectionSlug } from '@/lib/admin-sections';
 import { prisma } from '@/lib/prisma';
 import {
@@ -21,7 +21,7 @@ type Table = {
 
 type Entry = {
   table: Table;
-  input: ZodTypeAny;
+  input: ZodType<Record<string, unknown>>;
   /** Colonne de Attachment qui rattache les fichiers à ce contenu. */
   owner: string | null;
   /** Colonne qui dit si le contenu est visible sur le site. */

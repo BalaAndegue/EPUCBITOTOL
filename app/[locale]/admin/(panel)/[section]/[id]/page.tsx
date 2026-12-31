@@ -4,13 +4,15 @@ import ItemForm from '@/components/admin/ItemForm';
 import { getItem } from '@/lib/admin-content';
 import { isSection, sections } from '@/lib/admin-sections';
 
-type Props = { params: { section: string; id: string } };
+type Props = { params: Promise<{ section: string; id: string }> };
 
-export function generateMetadata({ params }: Props): Metadata {
-  return { title: isSection(params.section) ? sections[params.section].edit : 'Page introuvable' };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { section } = await params;
+  return { title: isSection(section) ? sections[section].edit : 'Page introuvable' };
 }
 
-export default async function EditItemPage({ params: { section, id } }: Props) {
+export default async function EditItemPage({ params }: Props) {
+  const { section, id } = await params;
   if (!isSection(section)) notFound();
   const item = await getItem(section, id);
   if (!item) notFound();

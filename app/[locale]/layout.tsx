@@ -1,5 +1,5 @@
 import '../globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Bitter, Source_Sans_3 } from 'next/font/google';
 import { setRequestLocale } from 'next-intl/server';
 import PageProgress from '@/components/PageProgress';
@@ -13,12 +13,13 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
+export const viewport: Viewport = { themeColor: '#4b1d7a' };
+
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   applicationName: 'ÉPUC Nkoabang',
   title: { template: '%s | ÉPUC Nkoabang', default: 'ÉPUC Nkoabang' },
   manifest: '/manifest.json',
-  themeColor: '#4b1d7a',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '48x48' },
@@ -30,18 +31,19 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
-  const locale = isLocale(params.locale) ? params.locale : defaultLocale;
+  const requested = (await params).locale;
+  const locale = isLocale(requested) ? requested : defaultLocale;
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={`${heading.variable} ${body.variable}`}>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${heading.variable} ${body.variable}`}>
       <body>
         <PageProgress />
         {children}

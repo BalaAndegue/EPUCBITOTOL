@@ -5,15 +5,16 @@ import { pageMetadata } from '@/lib/seo';
 import { church } from '@/lib/site-config';
 import { documents } from '@/lib/site-images';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'about', '/about');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'about', '/about');
 }
 
 const beliefs = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
-export default async function AboutPage({ params: { locale } }: Props) {
+export default async function AboutPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('About');
 
@@ -62,12 +63,12 @@ export default async function AboutPage({ params: { locale } }: Props) {
           <h2>{t('documents_title')}</h2>
           <ul className="mt-3 space-y-3">
             <li>
-              <a href={encodeURI(documents.handoutFrEn)} download className="link">
+              <a href={documents.handoutFrEn} download className="link">
                 {t('doc_handout')}
               </a>
             </li>
             <li>
-              <a href={encodeURI(documents.upciPolicyFr)} download className="link">
+              <a href={documents.upciPolicyFr} download className="link">
                 {t('doc_policy')}
               </a>
             </li>

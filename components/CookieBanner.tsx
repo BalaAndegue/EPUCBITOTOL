@@ -3,25 +3,25 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { CONSENT_OPEN, readConsent, saveConsent } from '@/lib/consent';
+import { CONSENT_OPEN, saveConsent, useConsent } from '@/lib/consent';
 
 export default function CookieBanner() {
   const t = useTranslations('Cookie');
   const locale = useLocale();
-  const [visible, setVisible] = useState(false);
+  const consent = useConsent();
+  const [reopened, setReopened] = useState(false);
 
   useEffect(() => {
-    setVisible(readConsent() === null);
-    const open = () => setVisible(true);
+    const open = () => setReopened(true);
     window.addEventListener(CONSENT_OPEN, open);
     return () => window.removeEventListener(CONSENT_OPEN, open);
   }, []);
 
-  if (!visible) return null;
+  if (consent !== null && !reopened) return null;
 
   const choose = (analytics: boolean) => {
     saveConsent(analytics);
-    setVisible(false);
+    setReopened(false);
   };
 
   return (

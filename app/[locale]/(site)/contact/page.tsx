@@ -7,13 +7,14 @@ import { fixedGatherings } from '@/lib/schedule';
 import { pageMetadata } from '@/lib/seo';
 import { church } from '@/lib/site-config';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'contact', '/contact');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'contact', '/contact');
 }
 
-export default async function ContactPage({ params: { locale } }: Props) {
+export default async function ContactPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const [t, access, schedule] = await Promise.all([
     getTranslations('Contact'),

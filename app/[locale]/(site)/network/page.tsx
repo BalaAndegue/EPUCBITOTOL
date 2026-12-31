@@ -6,10 +6,10 @@ import { pageMetadata } from '@/lib/seo';
 import { church } from '@/lib/site-config';
 import { documents } from '@/lib/site-images';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'network', '/network');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'network', '/network');
 }
 
 const cities = [
@@ -21,7 +21,8 @@ const cities = [
 
 const range = (length: number) => Array.from({ length }, (_, index) => index + 1);
 
-export default async function NetworkPage({ params: { locale } }: Props) {
+export default async function NetworkPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Network');
   const list = (prefix: string, length: number) => range(length).map((n) => t(`${prefix}${n}` as 'v1'));
@@ -88,7 +89,7 @@ export default async function NetworkPage({ params: { locale } }: Props) {
           ))}
         </div>
         <p className="mt-8">
-          <a href={encodeURI(documents.upciPolicyFr)} download className="link">
+          <a href={documents.upciPolicyFr} download className="link">
             {t('policy_download')}
           </a>
         </p>

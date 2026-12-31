@@ -25,7 +25,8 @@ const containers: Record<string, string[]> = {
   tableCell: ['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote'],
 };
 
-const MAX_TEXT = 200_000;
+/** Nombre de caractères acceptés dans un texte mis en forme. */
+export const MAX_RICH_TEXT = 200_000;
 const isObject = (value: unknown): value is Record<string, any> => typeof value === 'object' && value !== null;
 
 function cleanMarks(value: unknown): RichMark[] {
@@ -72,8 +73,5 @@ export function richTextToPlain(node: RichNode | null | undefined): string {
 export function cleanRichText(value: unknown): RichNode | null {
   if (!isObject(value)) return null;
   const doc = cleanNode(value, ['doc'], 0);
-  const text = richTextToPlain(doc);
-  if (!doc || !text) return null;
-  if (text.length > MAX_TEXT) throw new Error('Texte trop long');
-  return doc;
+  return richTextToPlain(doc) ? doc : null;
 }

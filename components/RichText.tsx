@@ -16,7 +16,7 @@ function mark(content: React.ReactNode, { type, ...rest }: RichMark): React.Reac
   );
 }
 
-function Node({ node }: { node: RichNode }): JSX.Element | null {
+function Node({ node }: { node: RichNode }): React.ReactNode {
   const children = node.content?.map((child, index) => <Node key={index} node={child} />);
 
   switch (node.type) {

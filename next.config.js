@@ -14,12 +14,11 @@ const nextConfig = {
   poweredByHeader: false,
   // Les photos sont déjà préparées en deux tailles : le service d'images de Next.js ne sert pas.
   images: { unoptimized: true },
+  // Ce paquet cherche « ws », facultatif, que le site n'utilise pas : Node le charge tel quel.
+  serverExternalPackages: ['@vercel/functions'],
   experimental: {
-    serverActions: true,
     // Une longue leçon mise en forme dépasse la limite habituelle de 1 Mo.
-    serverActionsBodySizeLimit: '3mb',
-    // Ce paquet cherche « ws », facultatif, que le site n'utilise pas : Node le charge tel quel.
-    serverComponentsExternalPackages: ['@vercel/functions'],
+    serverActions: { bodySizeLimit: '3mb' },
   },
   async headers() {
     return [

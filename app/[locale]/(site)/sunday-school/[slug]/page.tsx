@@ -18,9 +18,10 @@ import { idFromSlug, slugFor } from '@/lib/slug';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string; slug: string } };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
-export async function generateMetadata({ params: { locale, slug } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
   const lesson = (await getLesson(idFromSlug(slug)))?.lesson;
   if (!lesson) return {};
   return contentMetadata(locale, 'lessons', `/sunday-school/${slugFor(lesson)}`, {
@@ -56,7 +57,8 @@ function Documents({ files }: { files: AttachedFile[] }) {
   );
 }
 
-export default async function LessonPage({ params: { locale, slug } }: Props) {
+export default async function LessonPage({ params }: Props) {
+  const { locale, slug } = await params;
   setRequestLocale(locale);
   const [t, common] = await Promise.all([getTranslations('Lessons'), getTranslations('Common')]);
   const [found, lessons] = await Promise.all([getLesson(idFromSlug(slug)), getLessons()]);

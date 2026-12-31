@@ -12,11 +12,12 @@ import { fixedGatherings } from '@/lib/schedule';
 
 export default async function SiteLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   // Une adresse comme /fichier.txt arrive ici avec « fichier.txt » pour langue.
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);

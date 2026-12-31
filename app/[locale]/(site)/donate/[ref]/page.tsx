@@ -11,14 +11,15 @@ import { church } from '@/lib/site-config';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
-type Props = { params: { locale: string; ref: string } };
+type Props = { params: Promise<{ locale: string; ref: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  return { ...(await pageMetadata(params.locale, 'donation', `/donate/${params.ref}`)), robots: { index: false } };
+  const { locale, ref } = await params;
+  return { ...(await pageMetadata(locale, 'donation', `/donate/${ref}`)), robots: { index: false } };
 }
 
 async function lookUp(ref: string) {
-  const limit = rateLimit(`suivi-don:${clientIp(headers().get('x-forwarded-for'))}`, 40, 60 * 1000);
+  const limit = rateLimit(`suivi-don:${clientIp((await headers()).get('x-forwarded-for'))}`, 40, 60 * 1000);
   if (!limit.ok) return { state: 'unavailable' } as const;
   try {
     return (await findDonation(ref)) ?? ({ state: 'unknown' } as const);
@@ -29,7 +30,8 @@ async function lookUp(ref: string) {
 }
 
 /** Page où Fapshi renvoie le donateur. L'état du paiement est toujours demandé à Fapshi, jamais lu dans l'adresse. */
-export default async function DonationPage({ params: { locale, ref } }: Props) {
+export default async function DonationPage({ params }: Props) {
+  const { locale, ref } = await params;
   if (!isDonationRef(ref)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations('Donation');

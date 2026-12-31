@@ -35,7 +35,7 @@ export function createMailer({ host, port, user, pass }: MailAccount): Transport
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
     socketTimeout: 20_000,
-  } as nodemailer.TransportOptions);
+  });
 }
 
 export const mailFrom = ({ from, user }: MailAccount) => from ?? `"ÉPUC Nkoabang" <${user}>`;

@@ -57,6 +57,8 @@ export default function ItemForm({ slug, item, model = null }: Props) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(storageKey);
+      // Après l'affichage seulement : le serveur ne connaît pas ce qui est gardé sur cet appareil.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setFound(JSON.parse(saved));
     } catch {
       // Stockage du navigateur bloqué : rien à retrouver.

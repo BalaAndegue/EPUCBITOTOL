@@ -11,8 +11,8 @@ const HOUR = 60 * 60 * 1000;
 export type SubscribeError = 'invalid' | 'rate_limited' | 'server';
 type Outcome<E extends string> = { ok: true } | { ok: false; error: E };
 
-function limited(action: string, limit: number): boolean {
-  const ip = clientIp(headers().get('x-forwarded-for'));
+async function limited(action: string, limit: number): Promise<boolean> {
+  const ip = clientIp((await headers()).get('x-forwarded-for'));
   return !rateLimit(`${action}:${ip}`, limit, HOUR).ok;
 }
 
@@ -27,7 +27,7 @@ export async function submitTestimonial(data: FormData): Promise<Outcome<'invali
   const name = String(data.get('name') ?? '').trim().slice(0, 80);
   const content = String(data.get('message') ?? '').trim().slice(0, 2000);
   if (!name || !content) return { ok: false, error: 'invalid' };
-  if (limited('testimonial', 5)) return { ok: false, error: 'rate_limited' };
+  if (await limited('testimonial', 5)) return { ok: false, error: 'rate_limited' };
 
   try {
     await prisma.testimonial.create({ data: { name, content, isApproved: false } });
@@ -43,7 +43,7 @@ export async function subscribeNewsletter(data: FormData): Promise<Outcome<Subsc
 
   const email = String(data.get('email') ?? '').trim().toLowerCase();
   if (!isEmail(email)) return { ok: false, error: 'invalid' };
-  if (limited('newsletter', 10)) return { ok: false, error: 'rate_limited' };
+  if (await limited('newsletter', 10)) return { ok: false, error: 'rate_limited' };
 
   try {
     // Une adresse déjà inscrite donne la même réponse : on ne révèle pas qui est abonné.

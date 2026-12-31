@@ -17,9 +17,10 @@ import { idFromSlug, slugFor } from '@/lib/slug';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string; slug: string } };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
-export async function generateMetadata({ params: { locale, slug } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
   const album = (await getAlbum(idFromSlug(slug)))?.album;
   if (!album) return {};
   const [cover] = album.files;
@@ -30,7 +31,8 @@ export async function generateMetadata({ params: { locale, slug } }: Props): Pro
   });
 }
 
-export default async function AlbumPage({ params: { locale, slug } }: Props) {
+export default async function AlbumPage({ params }: Props) {
+  const { locale, slug } = await params;
   setRequestLocale(locale);
   const [t, common] = await Promise.all([getTranslations('Activities'), getTranslations('Common')]);
   const [found, albums] = await Promise.all([getAlbum(idFromSlug(slug)), getAlbums()]);

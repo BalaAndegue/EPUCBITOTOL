@@ -12,13 +12,14 @@ import { getSiteUrl } from '@/lib/site-url';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'announcements', '/announcements');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'announcements', '/announcements');
 }
 
-export default async function AnnouncementsPage({ params: { locale } }: Props) {
+export default async function AnnouncementsPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const [t, common] = await Promise.all([getTranslations('Announcements'), getTranslations('Common')]);
   const announcements = await getAnnouncements(40);

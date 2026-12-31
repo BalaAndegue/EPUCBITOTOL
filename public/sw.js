@@ -1,5 +1,5 @@
 /* Service worker de l'ÉPUC Nkoabang : lecture hors connexion des pages déjà visitées. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const PAGES = `epuc-pages-${VERSION}`;
 const FILES = `epuc-files-${VERSION}`;
 const OFFLINE = '/offline.html';

@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
+import { updateTag } from 'next/cache';
 import { ZodError } from 'zod';
 import { isSection } from '@/lib/admin-sections';
 import { tables } from '@/lib/admin-tables';
@@ -25,7 +25,7 @@ async function run(action: () => Promise<unknown>): Promise<ActionResult> {
     console.error('Action d’administration refusée', error);
     return { ok: false, error: 'L’enregistrement a échoué. Réessayez dans quelques minutes.' };
   }
-  revalidateTag(CONTENT_TAG);
+  updateTag(CONTENT_TAG);
   return { ok: true };
 }
 

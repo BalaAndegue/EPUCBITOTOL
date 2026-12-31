@@ -6,17 +6,19 @@ import { verifySubscriber } from '@/lib/unsubscribe';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string }; searchParams: Record<string, string | string[] | undefined> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props) {
-  return { ...(await pageMetadata(params.locale, 'unsubscribe', '/unsubscribe')), robots: { index: false } };
+  const { locale } = await params;
+  return { ...(await pageMetadata(locale, 'unsubscribe', '/unsubscribe')), robots: { index: false } };
 }
 
-export default async function UnsubscribePage({ params: { locale }, searchParams }: Props) {
+export default async function UnsubscribePage({ params, searchParams }: Props) {
+  const [{ locale }, query] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const t = await getTranslations('Unsubscribe');
-  const id = String(searchParams.id ?? '');
-  const signature = String(searchParams.t ?? '');
+  const id = String(query.id ?? '');
+  const signature = String(query.t ?? '');
 
   return (
     <div className="container-page py-20 sm:py-28">

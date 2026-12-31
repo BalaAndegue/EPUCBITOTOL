@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import ChurchLogo from '@/components/ChurchLogo';
 import Icon from '@/components/Icon';
+import { usePageState } from '@/lib/use-page-state';
 import { locales } from '@/lib/locales';
 
 const pages = [
@@ -30,10 +31,8 @@ export default function Header({ name, fullName, times }: Props) {
   const t = useTranslations('Navigation');
   const locale = useLocale();
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = usePageState();
   const toggle = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -44,7 +43,7 @@ export default function Header({ name, fullName, times }: Props) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, setOpen]);
 
   const href = (path: string) => `/${locale}${path}`;
   const current = (path: string) => (pathname.startsWith(href(path)) ? 'page' : undefined);

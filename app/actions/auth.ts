@@ -11,7 +11,7 @@ const SESSION_DAYS = 10;
 
 type Result = { ok: true } | { ok: false; error: string };
 
-const limited = () => !rateLimit(`login:${clientIp(headers().get('x-forwarded-for'))}`, 10, 15 * 60 * 1000).ok;
+const limited = async () => !rateLimit(`login:${clientIp((await headers()).get('x-forwarded-for'))}`, 10, 15 * 60 * 1000).ok;
 const TOO_MANY = 'Trop de tentatives. Réessayez dans un quart d’heure.';
 
 async function openSession(version: string): Promise<void> {
@@ -21,7 +21,7 @@ async function openSession(version: string): Promise<void> {
     .setExpirationTime(`${SESSION_DAYS}d`)
     .sign(getJwtSecretKey());
 
-  cookies().set(SESSION_COOKIE, token, {
+  (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     maxAge: SESSION_DAYS * 24 * 60 * 60,
@@ -31,7 +31,7 @@ async function openSession(version: string): Promise<void> {
 }
 
 export async function login(data: FormData): Promise<Result> {
-  if (limited()) return { ok: false, error: TOO_MANY };
+  if (await limited()) return { ok: false, error: TOO_MANY };
 
   try {
     const check = await checkCredentials(String(data.get('username') ?? '').trim(), String(data.get('password') ?? ''));
@@ -51,13 +51,13 @@ export async function login(data: FormData): Promise<Result> {
 }
 
 export async function logout(): Promise<void> {
-  cookies().delete(SESSION_COOKIE);
+  (await cookies()).delete(SESSION_COOKIE);
 }
 
 /** Remplace l'identifiant et le mot de passe. Les autres appareils connectés doivent se reconnecter. */
 export async function changePassword(data: FormData): Promise<Result> {
   if (!(await isAdmin())) return { ok: false, error: 'Votre session a expiré. Reconnectez-vous.' };
-  if (limited()) return { ok: false, error: TOO_MANY };
+  if (await limited()) return { ok: false, error: TOO_MANY };
 
   const current = { username: String(data.get('current_username') ?? ''), password: String(data.get('current') ?? '') };
   const username = String(data.get('username') ?? '').trim();

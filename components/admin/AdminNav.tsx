@@ -1,18 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icon from '@/components/Icon';
 import { logout } from '@/app/actions/auth';
+import { usePageState } from '@/lib/use-page-state';
 
 type Entry = { name: string; path: string; count?: number };
 
 export default function AdminNav({ pending }: { pending: { inbox: number; testimonials: number } }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => setOpen(false), [pathname]);
+  const [open, setOpen] = usePageState();
 
   const groups: { title: string; entries: Entry[] }[] = [
     { title: '', entries: [{ name: 'Tableau de bord', path: '' }] },
@@ -46,6 +44,8 @@ export default function AdminNav({ pending }: { pending: { inbox: number; testim
 
   const leave = async () => {
     await logout();
+    // Rechargement complet : rien de l'administration ne reste en mémoire dans le navigateur.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign('/fr/admin/login');
   };
 

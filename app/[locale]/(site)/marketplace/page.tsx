@@ -8,10 +8,10 @@ import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'marketplace', '/marketplace');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'marketplace', '/marketplace');
 }
 
 const sections = [
@@ -27,7 +27,8 @@ const sections = [
   { key: 'donate', path: 'donate' },
 ] as const;
 
-export default async function DirectoryPage({ params: { locale } }: Props) {
+export default async function DirectoryPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const [t, nav] = await Promise.all([getTranslations('Marketplace'), getTranslations('Navigation')]);
   const [albums, lessons, sermons, announcements] = await Promise.all([

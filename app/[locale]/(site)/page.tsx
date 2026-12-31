@@ -19,15 +19,16 @@ import { getWhatsAppGroupHref } from '@/lib/site-links';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'home', '');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'home', '');
 }
 
 const offers = [1, 2, 3, 4, 5, 6] as const;
 
-export default async function HomePage({ params: { locale } }: Props) {
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const [t, schedule, access, common, announcementsText, donate] = await Promise.all([
     getTranslations('Home'),

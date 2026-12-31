@@ -59,7 +59,8 @@ export default function RichTextEditor({ id, label, describedBy, value, onChange
         class: 'rich-text min-h-[16rem] max-h-[32rem] overflow-y-auto px-4 py-3 focus:outline-none',
       },
     },
-    onUpdate: ({ editor: current }) => onChange(current.isEmpty ? null : (current.getJSON() as RichNode)),
+    // React n'envoie au serveur que des objets ordinaires ; ceux de l'éditeur n'en sont pas tous.
+    onUpdate: ({ editor: current }) => onChange(current.isEmpty ? null : (JSON.parse(JSON.stringify(current.getJSON())) as RichNode)),
   });
 
   const state = useEditorState({

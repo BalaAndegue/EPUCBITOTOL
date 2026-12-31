@@ -4,15 +4,16 @@ import PageHeader from '@/components/PageHeader';
 import { pageMetadata } from '@/lib/seo';
 import { getWhatsAppDirectHref, getWhatsAppGroupHref } from '@/lib/site-links';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'community', '/community');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'community', '/community');
 }
 
 const services = [1, 2, 3, 4, 5] as const;
 
-export default async function CommunityPage({ params: { locale } }: Props) {
+export default async function CommunityPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const [t, common] = await Promise.all([getTranslations('Community'), getTranslations('Common')]);
 

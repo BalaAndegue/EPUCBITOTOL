@@ -9,13 +9,14 @@ import { pageMetadata } from '@/lib/seo';
 import { church } from '@/lib/site-config';
 import { getWhatsAppDirectHref } from '@/lib/site-links';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'donate', '/donate');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'donate', '/donate');
 }
 
-export default async function DonatePage({ params: { locale } }: Props) {
+export default async function DonatePage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Donate');
   const mode = paymentMode();

@@ -10,13 +10,14 @@ import { slugFor } from '@/lib/slug';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export function generateMetadata({ params }: Props) {
-  return pageMetadata(params.locale, 'lessons', '/sunday-school');
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata((await params).locale, 'lessons', '/sunday-school');
 }
 
-export default async function LessonsPage({ params: { locale } }: Props) {
+export default async function LessonsPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const [t, common, schedule] = await Promise.all([
     getTranslations('Lessons'),

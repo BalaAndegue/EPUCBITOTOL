@@ -66,7 +66,7 @@ neon.ts                services utilisés chez Neon, dont l'espace « uploads »
 public                 images, icônes, documents à télécharger, mode hors connexion
 ```
 
-Next.js 13 (App Router), TypeScript, Tailwind CSS, Prisma, next-intl.
+Next.js 16 (App Router), TypeScript, Tailwind CSS, Prisma, next-intl.
 
 ## Couleurs
 
