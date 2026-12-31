@@ -1,56 +1,35 @@
 import 'server-only';
-import { isMailConfigured } from '@/lib/mailer';
+import { getMailAccount } from '@/lib/mailer';
 import { paymentMode } from '@/lib/payments';
+import { isStorageReady } from '@/lib/storage';
 
-export type StatusItem = { name: string; ok: boolean; detail: string };
+export type StatusItem = { name: string; ok: boolean; detail: string; href?: string };
 
-const donations: Record<ReturnType<typeof paymentMode>, StatusItem> = {
-  live: {
-    name: 'Dons',
-    ok: true,
-    detail: 'Les dons par MTN et Orange sont ouverts. Vous les retrouvez dans le compte Fapshi de l’église.',
-  },
-  test: {
-    name: 'Dons',
-    ok: false,
-    detail: 'Mode essai : aucun argent n’est encaissé. Pour ouvrir les dons, mettez les clés réelles et retirez FAPSHI_URL.',
-  },
+const donations: Record<ReturnType<typeof paymentMode>, Omit<StatusItem, 'name'>> = {
+  live: { ok: true, detail: 'Les dons par MTN et Orange sont ouverts. Vous les retrouvez dans le compte Fapshi de l’église.' },
+  test: { ok: false, detail: 'Mode essai : aucun argent n’est encaissé.' },
   off: {
-    name: 'Dons',
     ok: false,
-    detail:
-      'Le paiement par MTN et Orange n’est pas branché. La page invite à demander les coordonnées à l’église. Variables : FAPSHI_API_USER et FAPSHI_API_KEY.',
+    detail: 'Il manque les clés du compte Fapshi de l’église. En attendant, la page Don invite à demander les numéros à l’église.',
   },
 };
 
-/** Réglages à vérifier par l'administration. Aucune valeur secrète n'est renvoyée. */
-export function getSiteStatus(): StatusItem[] {
-  const sample = process.env.ADMIN_PASSWORD === 'epuc2026' || !process.env.ADMIN_PASSWORD;
+/** Ce qui fonctionne et ce qui reste à régler. Aucune valeur secrète n'est renvoyée. */
+export async function getSiteStatus(): Promise<StatusItem[]> {
+  const account = await getMailAccount();
 
   return [
-    isMailConfigured()
-      ? { name: 'Emails', ok: true, detail: 'Le formulaire de contact et le verset par email peuvent partir.' }
+    account
+      ? { name: 'Emails', ok: true, detail: `Le site envoie ses emails avec ${account.user}. Les messages reçus vont à ${account.to}.` }
       : {
           name: 'Emails',
           ok: false,
-          detail:
-            'Aucun compte d’envoi. Le formulaire de contact propose WhatsApp à la place, et le verset ne peut pas être envoyé. Variables : SMTP_USER et SMTP_PASS.',
+          detail: 'Aucun compte d’envoi. Les messages des visiteurs arrivent quand même dans « Messages reçus ».',
+          href: '/fr/admin/settings',
         },
-    donations[paymentMode()],
-    sample
-      ? {
-          name: 'Mot de passe',
-          ok: false,
-          detail: 'C’est encore le mot de passe d’exemple, visible dans l’historique du code. Changez ADMIN_PASSWORD.',
-        }
-      : { name: 'Mot de passe', ok: true, detail: 'Un mot de passe propre au site est en place.' },
-    process.env.NEXT_PUBLIC_SITE_URL
-      ? { name: 'Adresse du site', ok: true, detail: process.env.NEXT_PUBLIC_SITE_URL }
-      : {
-          name: 'Adresse du site',
-          ok: false,
-          detail:
-            'Non renseignée : les liens des emails et du plan du site utilisent l’adresse par défaut de l’hébergeur. Variable : NEXT_PUBLIC_SITE_URL.',
-        },
+    { name: 'Dons par mobile', ...donations[paymentMode()] },
+    isStorageReady()
+      ? { name: 'Photos et fichiers', ok: true, detail: 'Le stockage est prêt.' }
+      : { name: 'Photos et fichiers', ok: false, detail: 'Le stockage n’est pas relié. Variables : STORAGE_ENDPOINT, STORAGE_KEY_ID et STORAGE_SECRET.' },
   ];
 }

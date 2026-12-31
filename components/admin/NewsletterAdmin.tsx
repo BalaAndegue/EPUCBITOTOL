@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { deleteSubscriber } from '@/app/actions/admin';
@@ -57,7 +58,7 @@ export default function NewsletterAdmin({ today, verses, canSend, subscribers }:
     <>
       <h1 className="text-3xl">Verset par email</h1>
 
-      <section className="mt-6 border-t-4 border-brand bg-white p-5 shadow-[0_0_0_1px_var(--line)] sm:p-8">
+      <section className="mt-6 rounded-lg border border-line bg-white p-5 sm:p-8">
         <h2 className="text-xl">Verset du {today}</h2>
         {verses.map((verse) => (
           <figure key={verse.ref} className="verse mt-5 max-w-2xl">
@@ -68,7 +69,7 @@ export default function NewsletterAdmin({ today, verses, canSend, subscribers }:
         <div className="mt-7">
           <ConfirmButton
             label="Envoyer le verset"
-            question={`Envoyer le verset à ${people(subscribers.length)} ?`}
+            question={`Envoyer le verset à ${people(subscribers.length)} ?`}
             detail="L’email part tout de suite. Il contient le verset en français et en anglais, et un lien de désabonnement."
             confirm="Envoyer"
             disabled={!canSend || subscribers.length === 0}
@@ -80,7 +81,10 @@ export default function NewsletterAdmin({ today, verses, canSend, subscribers }:
         </p>
         {!canSend && (
           <p className="mt-2 max-w-2xl text-ink-soft">
-            L’envoi est désactivé tant qu’aucun compte email n’est renseigné (variables SMTP_USER et SMTP_PASS).
+            L’envoi est désactivé tant que le site n’a pas de compte email.{' '}
+            <Link href="/fr/admin/settings" className="link">
+              Le régler
+            </Link>
           </p>
         )}
       </section>
@@ -99,7 +103,7 @@ export default function NewsletterAdmin({ today, verses, canSend, subscribers }:
               <ConfirmButton
                 label="Retirer"
                 about={email}
-                question={`Retirer ${email} ?`}
+                question={`Retirer ${email} ?`}
                 detail="Cette personne ne recevra plus le verset."
                 confirm="Retirer"
                 danger

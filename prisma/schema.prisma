@@ -12,8 +12,90 @@ datasource db {
   directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
+/// Fichier envoyé depuis l'administration. Son contenu est dans le stockage Neon, à l'adresse « id/path ».
+model File {
+  id        String       @id
+  kind      String // image, video, audio ou document
+  name      String // nom lisible, modifiable
+  path      String // nom du fichier dans l'adresse
+  type      String
+  size      Int
+  width     Int?
+  height    Int?
+  duration  Int? // en secondes
+  preview   String? // petite image : vignette d'une photo, image fixe d'une vidéo
+  tone      String? // couleur moyenne, affichée pendant le chargement
+  ready     Boolean      @default(false) // faux tant que l'envoi n'est pas vérifié
+  createdAt DateTime     @default(now())
+  uses      Attachment[]
+
+  @@index([ready, createdAt])
+}
+
+/// Place d'un fichier dans un contenu. Un seul des identifiants de contenu est rempli.
+model Attachment {
+  id             String        @id @default(cuid())
+  position       Int
+  caption        String?
+  lang           String? // leçons : fr ou en
+  fileId         String
+  file           File          @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  albumId        String?
+  album          Album?        @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  announcementId String?
+  announcement   Announcement? @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  eventId        String?
+  event          Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sermonId       String?
+  sermon         Sermon?       @relation(fields: [sermonId], references: [id], onDelete: Cascade)
+  lessonId       String?
+  lesson         Lesson?       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  departmentId   String?
+  department     Department?   @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+  @@index([albumId])
+  @@index([announcementId])
+  @@index([eventId])
+  @@index([sermonId])
+  @@index([lessonId])
+  @@index([departmentId])
+}
+
+/// Activité racontée en images : baptême, culte, sortie…
+model Album {
+  id             String       @id @default(cuid())
+  title          String
+  title_en       String?
+  description    String?
+  description_en String?
+  date           DateTime?
+  published      Boolean      @default(true)
+  files          Attachment[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+/// Leçon de l'école du dimanche. « body » est un texte mis en forme (voir lib/rich-text.ts).
+model Lesson {
+  id         String       @id @default(cuid())
+  title      String
+  title_en   String?
+  date       DateTime
+  verse      String?
+  verse_en   String?
+  summary    String?
+  summary_en String?
+  body       Json?
+  body_en    Json?
+  published  Boolean      @default(true)
+  files      Attachment[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
 model Event {
-  id             String   @id @default(cuid())
+  id             String       @id @default(cuid())
   title          String
   title_en       String?
   description    String
@@ -21,53 +103,27 @@ model Event {
   date           DateTime
   time           String
   location       String?
-  coverImage     String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-}
-
-model Testimonial {
-  id          String   @id @default(cuid())
-  name        String
-  role        String?
-  content     String
-  content_en  String?
-  rating      Int      @default(5)
-  isApproved  Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  published      Boolean      @default(true)
+  files          Attachment[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
 
 model Announcement {
-  id          String   @id @default(cuid())
-  title       String
-  title_en    String?
-  content     String
-  content_en  String?
-  isUrgent    Boolean  @default(false)
-  coverImage  String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model Department {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  leader      String?
-  coverImage  String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model Subscriber {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id         String       @id @default(cuid())
+  title      String
+  title_en   String?
+  content    String
+  content_en String?
+  isUrgent   Boolean      @default(false)
+  published  Boolean      @default(true)
+  files      Attachment[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 }
 
 model Sermon {
-  id             String   @id @default(cuid())
+  id             String       @id @default(cuid())
   title          String
   title_en       String?
   preacher       String
@@ -78,6 +134,57 @@ model Sermon {
   description_en String?
   videoUrl       String?
   audioUrl       String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  published      Boolean      @default(true)
+  files          Attachment[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Department {
+  id             String       @id @default(cuid())
+  name           String
+  name_en        String?
+  description    String?
+  description_en String?
+  leader         String?
+  files          Attachment[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  name       String
+  role       String?
+  content    String
+  content_en String?
+  rating     Int      @default(5)
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+/// Message du formulaire de contact, lu dans l'administration.
+model Message {
+  id        String    @id @default(cuid())
+  name      String
+  email     String?
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+/// Réglages faits dans l'administration (compte email, mot de passe). « value » est chiffré.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

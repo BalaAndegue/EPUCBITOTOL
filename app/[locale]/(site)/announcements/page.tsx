@@ -1,5 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import AttachedFiles from '@/components/AttachedFiles';
+import ClientMessages from '@/components/ClientMessages';
 import PageHeader from '@/components/PageHeader';
 import { getAnnouncements } from '@/lib/content';
 import { formatDate } from '@/lib/dates';
@@ -23,7 +24,7 @@ export default async function AnnouncementsPage({ params: { locale } }: Props) {
   const pageUrl = `${getSiteUrl()}/${locale}/announcements`;
 
   return (
-    <>
+    <ClientMessages namespaces={['Gallery']}>
       <PageHeader title={t('title')} lead={t('lead')} photo="culte" focus="30% 60%" />
 
       <div className="container-page section">
@@ -40,9 +41,7 @@ export default async function AnnouncementsPage({ params: { locale } }: Props) {
                     <h2 className="text-2xl">{title}</h2>
                     <p className="mt-1 text-ink-soft">{t('published', { date: formatDate(item.createdAt, locale) })}</p>
                     <p className="mt-4 whitespace-pre-line">{pick(item.content, item.content_en, locale)}</p>
-                    {item.cover && (
-                      <img src={item.cover} alt="" loading="lazy" className="mt-5 max-h-[34rem] w-auto max-w-full rounded-lg" />
-                    )}
+                    <AttachedFiles files={item.files} title={title} />
                     <p className="mt-5">
                       <a
                         href={getWhatsAppShareHref(`${title}\n${pageUrl}#${item.id}`)}
@@ -72,6 +71,6 @@ export default async function AnnouncementsPage({ params: { locale } }: Props) {
           </a>
         </div>
       </section>
-    </>
+    </ClientMessages>
   );
 }

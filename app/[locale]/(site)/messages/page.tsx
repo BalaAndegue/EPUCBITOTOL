@@ -16,7 +16,7 @@ export function generateMetadata({ params }: Props) {
 export default async function SermonsPage({ params: { locale } }: Props) {
   setRequestLocale(locale);
   const [t, common] = await Promise.all([getTranslations('Messages'), getTranslations('Common')]);
-  const sermons = await getSermons();
+  const sermons = await getSermons(300);
 
   return (
     <>
@@ -25,7 +25,7 @@ export default async function SermonsPage({ params: { locale } }: Props) {
         {sermons === null || sermons.length === 0 ? (
           <p className="text-lg text-ink-soft">{sermons === null ? common('unavailable') : t('empty')}</p>
         ) : (
-          <ClientMessages namespaces={['Messages']}>
+          <ClientMessages namespaces={['Messages', 'Gallery']}>
             <SermonList sermons={sermons} />
           </ClientMessages>
         )}

@@ -86,7 +86,7 @@ export default async function ContactPage({ params: { locale } }: Props) {
           </section>
         </div>
 
-        <section className="self-start border border-line bg-paper p-6 sm:p-9">
+        <section id="message" className="self-start rounded-lg border border-line bg-white p-6 sm:p-9">
           <h2 className="mb-6">{t('form_title')}</h2>
           <ClientMessages namespaces={['Contact']}>
             <ContactForm />

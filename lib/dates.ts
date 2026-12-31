@@ -4,13 +4,17 @@ const TIME_ZONE = 'Africa/Douala';
 const intlLocale = (locale: string) => (locale === 'en' ? 'en-GB' : 'fr-FR');
 
 export function formatDate(date: Date | string, locale: string): string {
-  return new Date(date).toLocaleDateString(intlLocale(locale), {
+  const text = new Date(date).toLocaleDateString(intlLocale(locale), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: TIME_ZONE,
   });
+  return locale === 'en' ? text : text.replace(/^1 /, '1er ');
 }
+
+/** « 31/12/2026 », là où la place manque. */
+export const formatShortDate = (date: Date | string) => new Date(date).toLocaleDateString('fr-FR', { timeZone: TIME_ZONE });
 
 export function dateParts(date: Date | string, locale: string): { weekday: string; day: string; month: string } {
   const part = (options: Intl.DateTimeFormatOptions) =>
@@ -45,4 +49,10 @@ export function clockInYaounde(now = new Date()): { weekday: number; minutes: nu
     .split(':')
     .map(Number);
   return { weekday, minutes: hours * 60 + minutes };
+}
+
+/** « 31 décembre 2026 à 18:05 », pour les messages reçus. */
+export function formatDateTime(date: Date | string, locale: string): string {
+  const time = new Date(date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE });
+  return `${formatDate(date, locale)} à ${formatTime(time, locale)}`;
 }

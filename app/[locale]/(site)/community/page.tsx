@@ -30,7 +30,7 @@ export default async function CommunityPage({ params: { locale } }: Props) {
             <li>{t('wa_point3')}</li>
           </ul>
         </div>
-        <div className="self-start border border-line bg-paper p-6">
+        <div className="self-start rounded-lg border border-line bg-white p-6">
           <a href={getWhatsAppGroupHref()} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">
             <BrandMark brand="whatsapp" size={22} className="invert" />
             {common('whatsapp_join')}

@@ -4,15 +4,17 @@
 
 @layer base {
   :root {
-    --white: #ffffff;
-    --paper: #faf8fc;
-    --violet: #5a2390;
-    --violet-deep: #33115a;
-    --violet-soft: #f0e9f8;
-    --line: #ded5e9;
-    --map-land: #d5c4e8;
-    --ink: #16111c;
-    --ink-soft: #574e61;
+    /* Blanc cassé : --page pour le fond, --paper pour les bandes, --white pour les cartes et les champs. */
+    --page: #faf6ee;
+    --paper: #f5f0e7;
+    --white: #fffdf8;
+    --violet: #4b1d7a;
+    --violet-deep: #2a0e49;
+    --violet-soft: #ece4f3;
+    --line: #dcd2d8;
+    --map-land: #cdb9e0;
+    --ink: #17111d;
+    --ink-soft: #554b5c;
 
     /* L'or du logo : filets et repères seulement. Pour du texte sur blanc, --gold-ink. */
     --gold: #c8973f;
@@ -33,7 +35,7 @@
   }
 
   body {
-    background: var(--white);
+    background: var(--page);
     color: var(--ink);
     font-family: var(--font-body), system-ui, sans-serif;
     font-size: 1.0625rem;
@@ -111,7 +113,7 @@
   }
 
   .arch-gold {
-    box-shadow: 0 0 0 5px var(--white), 0 0 0 7px var(--gold);
+    box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--gold);
   }
 
   .btn {
@@ -152,6 +154,16 @@
 
   .btn-light:hover:not(:disabled) {
     background: var(--violet-soft);
+  }
+
+  .btn-outline-light {
+    border: 1.5px solid rgb(255 253 248 / 0.7);
+    color: var(--white);
+    background: transparent;
+  }
+
+  .btn-outline-light:hover:not(:disabled) {
+    background: rgb(255 253 248 / 0.14);
   }
 
   .btn-danger {
@@ -230,6 +242,103 @@
     color: var(--violet-deep);
   }
 
+  /* Photos en lignes pleines, jamais recadrées : lib/photo-rows.ts calcule la part de chacune. */
+  .photo-wall {
+    --gap: 0.375rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  .photo-wall > li {
+    width: calc((100% - var(--gaps) * var(--gap)) * var(--share) - 0.1px);
+    max-width: calc(26rem * var(--ratio));
+    aspect-ratio: var(--ratio);
+  }
+
+  @media (min-width: 640px) {
+    .photo-wall {
+      --gap: 0.5rem;
+    }
+
+    .photo-wall > li {
+      width: calc((100% - var(--gaps-wide) * var(--gap)) * var(--share-wide) - 0.1px);
+      max-width: calc(36rem * var(--ratio));
+    }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Texte des leçons, le même dans l'éditeur et sur le site. */
+  .rich-text > * + * {
+    margin-top: 1rem;
+  }
+
+  .rich-text h2 {
+    @apply text-[1.5rem];
+    margin-top: 2.25rem;
+  }
+
+  .rich-text h3 {
+    @apply text-[1.25rem];
+    margin-top: 1.75rem;
+  }
+
+  .rich-text > :first-child {
+    margin-top: 0;
+  }
+
+  .rich-text ul,
+  .rich-text ol {
+    @apply space-y-1.5 pl-6;
+  }
+
+  .rich-text ul {
+    @apply list-disc;
+  }
+
+  .rich-text ol {
+    @apply list-decimal;
+  }
+
+  .rich-text li::marker {
+    color: var(--violet);
+    font-weight: 600;
+  }
+
+  .rich-text blockquote {
+    @apply space-y-2 py-1 pl-5;
+    border-left: 3px solid var(--gold);
+  }
+
+  .rich-text a {
+    @apply font-semibold underline underline-offset-4;
+    color: var(--violet);
+  }
+
+  .rich-text hr {
+    border-color: var(--line);
+  }
+
+  .rich-text table {
+    @apply w-full border-collapse text-left;
+  }
+
+  .rich-text th,
+  .rich-text td {
+    @apply border border-line p-2.5 align-top;
+  }
+
+  .rich-text th {
+    background: var(--violet-soft);
+  }
+
   .prose-page {
     @apply max-w-[68ch];
   }
@@ -249,7 +358,7 @@
 }
 
 dialog::backdrop {
-  background: rgb(22 17 28 / 0.6);
+  background: rgb(23 17 29 / 0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {

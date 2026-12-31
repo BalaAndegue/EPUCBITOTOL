@@ -18,8 +18,8 @@ export default async function LoginPage({ searchParams }: { searchParams: { redi
   if (await isAdmin()) redirect(target);
 
   return (
-    <main className="flex min-h-[100dvh] items-center bg-paper px-5 py-12">
-      <div className="mx-auto w-full max-w-md border-t-4 border-brand bg-white p-6 shadow-[0_0_0_1px_var(--line)] sm:p-9">
+    <main className="flex min-h-[100dvh] items-center px-5 py-12">
+      <div className="mx-auto w-full max-w-md rounded-lg border border-line bg-white p-6 sm:p-9">
         <ChurchLogo height={96} />
         <h1 className="mt-6 text-[1.75rem]">Administration de l’ÉPUC Nkoabang</h1>
         <LoginForm target={target} />

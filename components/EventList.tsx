@@ -1,5 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
 import { useLocale, useTranslations } from 'next-intl';
+import AttachedFiles from '@/components/AttachedFiles';
 import type { EventItem } from '@/lib/content';
 import { dateParts, formatTime } from '@/lib/dates';
 import { pick } from '@/lib/i18n-pick';
@@ -26,9 +26,7 @@ export default function EventList({ events }: { events: EventItem[] }) {
                 {event.location && `, ${event.location}`}
               </p>
               <p className="mt-2 whitespace-pre-line">{pick(event.description, event.description_en, locale)}</p>
-              {event.cover && (
-                <img src={event.cover} alt="" loading="lazy" className="mt-4 max-h-96 w-auto max-w-full rounded-lg" />
-              )}
+              <AttachedFiles files={event.files} title={pick(event.title, event.title_en, locale)} />
             </div>
           </li>
         );

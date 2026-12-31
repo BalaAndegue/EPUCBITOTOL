@@ -1,19 +1,35 @@
 import 'server-only';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { getSetting, type Settings } from '@/lib/settings';
 
-export function isMailConfigured(): boolean {
-  return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+export type MailAccount = Settings['mail'] & { from?: string };
+
+/** Compte d'envoi : celui des réglages de l'administration, sinon celui des variables SMTP_*. */
+export async function getMailAccount(): Promise<MailAccount | null> {
+  const saved = await getSetting('mail').catch((error) => {
+    console.error('Réglage des emails indisponible', error);
+    return null;
+  });
+  if (saved) return saved;
+
+  const { SMTP_USER: user, SMTP_PASS: pass, SMTP_HOST, SMTP_PORT, SMTP_FROM, CONTACT_TO } = process.env;
+  if (!user || !pass) return null;
+  return {
+    host: SMTP_HOST || 'smtp.gmail.com',
+    port: Number(SMTP_PORT) || 587,
+    user,
+    pass,
+    to: CONTACT_TO?.trim() || user,
+    from: SMTP_FROM?.trim() || undefined,
+  };
 }
 
-/** Sans SMTP_HOST, on suppose un compte Gmail. Renvoie null si l'envoi n'est pas configuré. */
-export function createMailer(): Transporter | null {
-  if (!isMailConfigured()) return null;
-  const port = Number(process.env.SMTP_PORT) || 587;
+export function createMailer({ host, port, user, pass }: MailAccount): Transporter {
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    host,
     port,
-    secure: process.env.SMTP_SECURE === 'true' || port === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    secure: port === 465,
+    auth: { user, pass },
     pool: true,
     maxConnections: 3,
     connectionTimeout: 10_000,
@@ -22,10 +38,4 @@ export function createMailer(): Transporter | null {
   } as nodemailer.TransportOptions);
 }
 
-export function mailFrom(): string {
-  return process.env.SMTP_FROM?.trim() || `"ÉPUC Nkoabang" <${process.env.SMTP_USER}>`;
-}
-
-export function contactRecipient(): string {
-  return process.env.CONTACT_TO?.trim() || process.env.SMTP_USER || '';
-}
+export const mailFrom = ({ from, user }: MailAccount) => from ?? `"ÉPUC Nkoabang" <${user}>`;

@@ -6,14 +6,13 @@ export function getJwtSecretKey(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function verifySessionToken(token: string | undefined): Promise<boolean> {
+/** Version du mot de passe avec lequel la session a été ouverte, ou null si le jeton n'est pas valable. */
+export async function verifySessionToken(token: string | undefined): Promise<string | null> {
   try {
-    if (!token) return false;
-    const { payload } = await jwtVerify(token, getJwtSecretKey(), {
-      algorithms: ['HS256'],
-    });
-    return !!payload?.role;
+    if (!token) return null;
+    const { payload } = await jwtVerify(token, getJwtSecretKey(), { algorithms: ['HS256'] });
+    return payload.role ? String(payload.version ?? 'env') : null;
   } catch {
-    return false;
+    return null;
   }
 }

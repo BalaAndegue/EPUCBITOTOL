@@ -1,142 +1,179 @@
 import 'server-only';
-import { prisma } from '@/lib/prisma';
+import { unstable_cache } from 'next/cache';
+import type { Prisma } from '@prisma/client';
 import { startOfToday } from '@/lib/dates';
-import { coverUrl } from '@/lib/media';
+import { toFileInfo, type AttachedFile } from '@/lib/files';
+import { prisma } from '@/lib/prisma';
+import type { RichNode } from '@/lib/rich-text';
+
+/** À vider (revalidateTag) après chaque publication. */
+export const CONTENT_TAG = 'contenu';
+
+const version = process.env.VERCEL_GIT_COMMIT_SHA ?? 'local';
+const reviveDates = (key: string, value: unknown) =>
+  value !== null && (key === 'date' || key === 'createdAt') ? new Date(value as string) : value;
 
 /**
- * Lectures publiques. Chaque fonction renvoie null si la base est injoignable :
- * la page peut alors le dire au lieu d'annoncer à tort « aucun contenu ».
+ * Lectures publiques. Le résultat est gardé une heure par l'hébergeur : les pages s'affichent vite et la base peut
+ * dormir. Renvoie null si la base est injoignable, pour que la page le dise au lieu d'annoncer « aucun contenu ».
  */
-async function attempt<T>(label: string, query: () => Promise<T>): Promise<T | null> {
-  try {
-    return await query();
-  } catch (error) {
-    console.error(`Lecture impossible (${label})`, error);
-    return null;
-  }
-}
-
-const withId = { select: { id: true } } as const;
-
-/** Les images sont stockées en base : on ne charge que l'information de leur présence. */
-function attachCovers<T extends { id: string; updatedAt: Date }>(
-  kind: 'event' | 'announcement' | 'department',
-  rows: T[],
-  covered: { id: string }[]
-) {
-  const ids = new Set(covered.map((row) => row.id));
-  return rows.map((row) => ({ ...row, cover: ids.has(row.id) ? coverUrl(kind, row) : null }));
-}
-
-const eventFields = {
-  id: true,
-  title: true,
-  title_en: true,
-  description: true,
-  description_en: true,
-  date: true,
-  time: true,
-  location: true,
-  updatedAt: true,
-} as const;
-
-export type EventItem = NonNullable<Awaited<ReturnType<typeof getUpcomingEvents>>>[number];
-
-export function getUpcomingEvents(limit: number) {
-  return attempt('événements', async () => {
-    const rows = await prisma.event.findMany({
-      where: { date: { gte: startOfToday() } },
-      orderBy: [{ date: 'asc' }, { time: 'asc' }],
-      take: limit,
-      select: eventFields,
-    });
-    const covered = await prisma.event.findMany({
-      where: { id: { in: rows.map((r) => r.id) }, coverImage: { not: null } },
-      ...withId,
-    });
-    return attachCovers('event', rows, covered);
+function publicQuery<A extends (string | number)[], T>(name: string, query: (...args: A) => Promise<T>) {
+  const read = unstable_cache(async (args: A) => JSON.stringify(await query(...args)), [version, name], {
+    tags: [CONTENT_TAG],
+    revalidate: 3600,
   });
+  return async (...args: A): Promise<T | null> => {
+    try {
+      return JSON.parse(await read(args), reviveDates) as T;
+    } catch (error) {
+      console.error(`Lecture impossible (${name})`, error);
+      return null;
+    }
+  };
 }
 
-export type AnnouncementItem = NonNullable<Awaited<ReturnType<typeof getAnnouncements>>>[number];
+type Item<Q extends (...args: any[]) => Promise<any>> = NonNullable<Awaited<ReturnType<Q>>>[number];
 
-export function getAnnouncements(limit: number) {
-  return attempt('annonces', async () => {
-    const rows = await prisma.announcement.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: limit,
-      select: {
-        id: true,
-        title: true,
-        title_en: true,
-        content: true,
-        content_en: true,
-        isUrgent: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-    const covered = await prisma.announcement.findMany({
-      where: { id: { in: rows.map((r) => r.id) }, coverImage: { not: null } },
-      ...withId,
-    });
-    return attachCovers('announcement', rows, covered);
+const byPosition = { orderBy: { position: 'asc' }, include: { file: true } } satisfies Prisma.AttachmentFindManyArgs;
+const published = { published: true };
+
+type AttachmentRow = Prisma.AttachmentGetPayload<{ include: { file: true } }>;
+
+export const toAttachedFiles = (rows: AttachmentRow[]): AttachedFile[] =>
+  rows.map(({ file, caption, lang }) => ({ ...toFileInfo(file), caption, lang }));
+
+/* Activités en images */
+
+const albumOrder = [{ date: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }] satisfies Prisma.AlbumOrderByWithRelationInput[];
+
+/** Les activités avec leurs premières photos seulement. */
+export const getAlbums = publicQuery('activites', async () => {
+  const [rows, videos] = await Promise.all([
+    prisma.album.findMany({
+      where: published,
+      orderBy: albumOrder,
+      include: { files: { ...byPosition, take: 6 }, _count: { select: { files: true } } },
+    }),
+    prisma.attachment.findMany({ where: { album: published, file: { kind: 'video' } }, select: { albumId: true } }),
+  ]);
+  return rows.map(({ id, title, title_en, date, files, _count }) => ({
+    id,
+    title,
+    title_en,
+    date,
+    files: toAttachedFiles(files),
+    count: _count.files,
+    videos: videos.filter(({ albumId }) => albumId === id).length,
+  }));
+});
+export type AlbumItem = Item<typeof getAlbums>;
+
+export const getAlbum = publicQuery('activite', async (id: string) => {
+  const row = await prisma.album.findFirst({ where: { id, ...published }, include: { files: byPosition } });
+  if (!row) return { album: null };
+  const { title, title_en, description, description_en, date } = row;
+  return { album: { id, title, title_en, description, description_en, date, files: toAttachedFiles(row.files) } };
+});
+
+/* Leçons de l'école du dimanche */
+
+export const getLessons = publicQuery('lecons', async () => {
+  const rows = await prisma.lesson.findMany({
+    where: published,
+    orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    select: {
+      ...{ id: true, title: true, title_en: true, date: true, verse: true, verse_en: true, summary: true, summary_en: true },
+      files: byPosition,
+    },
   });
-}
+  return rows.map(({ id, title, title_en, date, verse, verse_en, summary, summary_en, files }) => ({
+    id,
+    title,
+    title_en,
+    date,
+    verse,
+    verse_en,
+    summary,
+    summary_en,
+    files: toAttachedFiles(files),
+  }));
+});
+export type LessonItem = Item<typeof getLessons>;
 
-export function getDepartments() {
-  return attempt('départements', async () => {
-    const rows = await prisma.department.findMany({
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true, description: true, leader: true, updatedAt: true },
-    });
-    const covered = await prisma.department.findMany({ where: { coverImage: { not: null } }, ...withId });
-    return attachCovers('department', rows, covered);
+export const getLesson = publicQuery('lecon', async (id: string) => {
+  const row = await prisma.lesson.findFirst({ where: { id, ...published }, include: { files: byPosition } });
+  if (!row) return { lesson: null };
+  const { title, title_en, date, verse, verse_en, summary, summary_en } = row;
+  return {
+    lesson: {
+      ...{ id, title, title_en, date, verse, verse_en, summary, summary_en },
+      body: row.body as RichNode | null,
+      body_en: row.body_en as RichNode | null,
+      files: toAttachedFiles(row.files),
+    },
+  };
+});
+
+/* Événements, annonces, prédications, départements, témoignages */
+
+const nextEvents = publicQuery('evenements', async () => {
+  const rows = await prisma.event.findMany({
+    where: { ...published, date: { gte: startOfToday() } },
+    orderBy: [{ date: 'asc' }, { time: 'asc' }],
+    take: 30,
+    include: { files: byPosition },
   });
+  return rows.map(({ id, title, title_en, description, description_en, date, time, location, files }) => ({
+    ...{ id, title, title_en, description, description_en, date, time, location },
+    files: toAttachedFiles(files),
+  }));
+});
+export type EventItem = Item<typeof nextEvents>;
+
+/** La liste gardée en mémoire peut dater d'hier : on retire ici les événements passés entre-temps. */
+export async function getUpcomingEvents(limit: number): Promise<EventItem[] | null> {
+  const today = startOfToday();
+  return (await nextEvents())?.filter((event) => event.date >= today).slice(0, limit) ?? null;
 }
 
-export function getTestimonials(limit: number) {
-  return attempt('témoignages', () =>
-    prisma.testimonial.findMany({
-      where: { isApproved: true },
-      orderBy: { createdAt: 'desc' },
-      take: limit,
-      select: { id: true, name: true, role: true, content: true, content_en: true },
-    })
-  );
-}
-
-export type SermonItem = NonNullable<Awaited<ReturnType<typeof getSermons>>>[number];
-
-export function getSermons(limit?: number) {
-  return attempt('prédications', () =>
-    prisma.sermon.findMany({
-      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-      take: limit,
-      select: {
-        id: true,
-        title: true,
-        title_en: true,
-        preacher: true,
-        date: true,
-        verses: true,
-        verses_en: true,
-        description: true,
-        description_en: true,
-        videoUrl: true,
-        audioUrl: true,
-      },
-    })
-  );
-}
-
-export function getContentCounts() {
-  return attempt('compteurs', async () => {
-    const [events, sermons, announcements] = await Promise.all([
-      prisma.event.count({ where: { date: { gte: startOfToday() } } }),
-      prisma.sermon.count(),
-      prisma.announcement.count(),
-    ]);
-    return { events, sermons, announcements };
+export const getAnnouncements = publicQuery('annonces', async (limit: number) => {
+  const rows = await prisma.announcement.findMany({
+    where: published,
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    include: { files: byPosition },
   });
-}
+  return rows.map(({ id, title, title_en, content, content_en, isUrgent, createdAt, files }) => ({
+    ...{ id, title, title_en, content, content_en, isUrgent, createdAt },
+    files: toAttachedFiles(files),
+  }));
+});
+export type AnnouncementItem = Item<typeof getAnnouncements>;
+
+export const getSermons = publicQuery('predications', async (limit: number) => {
+  const rows = await prisma.sermon.findMany({
+    where: published,
+    orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    take: limit,
+    include: { files: byPosition },
+  });
+  return rows.map(({ files, createdAt, updatedAt, published: _, ...values }) => ({ ...values, files: toAttachedFiles(files) }));
+});
+export type SermonItem = Item<typeof getSermons>;
+
+export const getDepartments = publicQuery('departements', async () => {
+  const rows = await prisma.department.findMany({ orderBy: { name: 'asc' }, include: { files: byPosition } });
+  return rows.map(({ id, name, name_en, description, description_en, leader, files }) => ({
+    ...{ id, name, name_en, description, description_en, leader },
+    files: toAttachedFiles(files),
+  }));
+});
+
+export const getTestimonials = publicQuery('temoignages', (limit: number) =>
+  prisma.testimonial.findMany({
+    where: { isApproved: true },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    select: { id: true, name: true, role: true, content: true, content_en: true },
+  })
+);

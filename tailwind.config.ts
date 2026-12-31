@@ -25,6 +25,9 @@ const config: Config = {
           DEFAULT: 'var(--ink)',
           soft: 'var(--ink-soft)',
         },
+        // Le blanc du site : jamais de blanc pur.
+        white: 'rgb(255 253 248 / <alpha-value>)',
+        page: 'var(--page)',
         paper: 'var(--paper)',
         line: 'var(--line)',
         gold: {
@@ -34,7 +37,7 @@ const config: Config = {
         danger: 'var(--danger)',
 
         // Noms attendus par les composants de components/ui
-        background: 'var(--white)',
+        background: 'var(--page)',
         foreground: 'var(--ink)',
         card: { DEFAULT: 'var(--white)', foreground: 'var(--ink)' },
         popover: { DEFAULT: 'var(--white)', foreground: 'var(--ink)' },

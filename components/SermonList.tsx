@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import AttachedFiles from '@/components/AttachedFiles';
 import Icon from '@/components/Icon';
 import type { SermonItem } from '@/lib/content';
 import { formatDate } from '@/lib/dates';
@@ -26,7 +27,7 @@ function Sermon({ sermon }: { sermon: SermonItem }) {
   const embed = getEmbeddedVideoUrl(sermon.videoUrl);
 
   return (
-    <li className="grid gap-x-10 gap-y-3 border-b border-line py-8 md:grid-cols-[13rem_1fr]">
+    <li id={sermon.id} className="grid gap-x-10 gap-y-3 border-b border-line py-8 md:grid-cols-[13rem_1fr]">
       <p className="text-ink-soft">
         <span className="block font-semibold text-ink">{sermon.preacher}</span>
         <time dateTime={new Date(sermon.date).toISOString().slice(0, 10)}>{formatDate(sermon.date, locale)}</time>
@@ -68,6 +69,7 @@ function Sermon({ sermon }: { sermon: SermonItem }) {
             className="mt-5 aspect-video w-full max-w-3xl rounded-lg bg-ink"
           />
         )}
+        <AttachedFiles files={sermon.files} title={title} />
       </div>
     </li>
   );

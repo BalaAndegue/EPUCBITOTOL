@@ -6,31 +6,55 @@ import { usePathname } from 'next/navigation';
 import Icon from '@/components/Icon';
 import { logout } from '@/app/actions/auth';
 
-const sections = [
-  { name: 'Tableau de bord', href: '/fr/admin' },
-  { name: 'Annonces', href: '/fr/admin/announcements' },
-  { name: 'Événements', href: '/fr/admin/events' },
-  { name: 'Prédications', href: '/fr/admin/messages' },
-  { name: 'Départements', href: '/fr/admin/departments' },
-  { name: 'Témoignages', href: '/fr/admin/testimonials' },
-  { name: 'Verset par email', href: '/fr/admin/newsletter' },
-];
+type Entry = { name: string; path: string; count?: number };
 
-export default function AdminNav() {
+export default function AdminNav({ pending }: { pending: { inbox: number; testimonials: number } }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  const groups: { title: string; entries: Entry[] }[] = [
+    { title: '', entries: [{ name: 'Tableau de bord', path: '' }] },
+    {
+      title: 'Publier',
+      entries: [
+        { name: 'Activités en images', path: '/activities' },
+        { name: 'Annonces', path: '/announcements' },
+        { name: 'Événements', path: '/events' },
+        { name: 'École du dimanche', path: '/lessons' },
+        { name: 'Prédications', path: '/messages' },
+        { name: 'Départements', path: '/departments' },
+      ],
+    },
+    {
+      title: 'Répondre',
+      entries: [
+        { name: 'Messages reçus', path: '/inbox', count: pending.inbox },
+        { name: 'Témoignages', path: '/testimonials', count: pending.testimonials },
+        { name: 'Verset par email', path: '/newsletter' },
+      ],
+    },
+    {
+      title: 'Gérer',
+      entries: [
+        { name: 'Photos et fichiers', path: '/files' },
+        { name: 'Réglages', path: '/settings' },
+      ],
+    },
+  ];
 
   const leave = async () => {
     await logout();
     window.location.assign('/fr/admin/login');
   };
 
-  const item = 'flex min-h-[2.75rem] w-full items-center border-l-4 border-transparent px-5 text-left hover:bg-white/10';
+  const isCurrent = (href: string) => pathname === href || (href !== '/fr/admin' && pathname.startsWith(`${href}/`));
+  const item = 'flex min-h-[2.75rem] w-full lg:min-h-[2.375rem] items-center justify-between gap-3 border-l-4 border-transparent px-5 text-left hover:bg-white/10';
+  const total = pending.inbox + pending.testimonials;
 
   return (
-    <header className="on-dark sticky top-0 z-30 bg-ink text-white lg:h-[100dvh] lg:w-60 lg:shrink-0 lg:overflow-y-auto">
+    <header className="on-dark sticky top-0 z-30 bg-ink text-white lg:h-[100dvh] lg:w-64 lg:shrink-0 lg:overflow-y-auto">
       <div className="flex items-center justify-between py-3 pl-5 pr-3 lg:py-6">
         <p className="font-heading text-lg font-bold leading-tight">
           ÉPUC Nkoabang
@@ -41,31 +65,50 @@ export default function AdminNav() {
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls="menu-admin"
-          aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-          className="flex h-11 w-11 items-center justify-center lg:hidden"
+          className="flex min-h-[2.75rem] items-center gap-2 px-2 font-semibold lg:hidden"
         >
+          Menu
+          {!open && total > 0 && <span className="rounded bg-gold px-1.5 text-sm font-bold text-ink">{total}</span>}
           <Icon name={open ? 'close' : 'menu'} className="h-6 w-6" />
         </button>
       </div>
-      <nav id="menu-admin" aria-label="Administration" className={`${open ? 'block' : 'hidden'} pb-4 lg:block`}>
-        <ul>
-          {sections.map(({ name, href }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={pathname === href ? 'page' : undefined}
-                className={`${item} aria-[current]:border-gold aria-[current]:bg-white/10 aria-[current]:font-semibold`}
-              >
-                {name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <ul className="mt-4 border-t border-white/20 pt-4">
+      <nav
+        id="menu-admin"
+        aria-label="Administration"
+        className={`${open ? 'block' : 'hidden'} max-h-[calc(100dvh-4.5rem)] overflow-y-auto pb-6 lg:block lg:max-h-none`}
+      >
+        {groups.map(({ title, entries }) => (
+          <div key={title || 'accueil'} className={title ? 'mt-4' : undefined}>
+            {title && <p className="px-6 pb-1 text-[0.9375rem] font-bold text-gold">{title}</p>}
+            <ul>
+              {entries.map(({ name, path, count = 0 }) => {
+                const href = `/fr/admin${path}`;
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={isCurrent(href) ? 'page' : undefined}
+                      className={`${item} aria-[current]:border-gold aria-[current]:bg-white/10 aria-[current]:font-semibold`}
+                    >
+                      {name}
+                      {count > 0 && (
+                        <span className="rounded bg-gold px-1.5 text-sm font-bold text-ink">
+                          {count}
+                          <span className="sr-only"> à traiter</span>
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <ul className="mt-5 border-t border-white/20 pt-4">
           <li>
-            <Link href="/fr" className={item}>
+            <a href="/fr" target="_blank" className={item}>
               Voir le site
-            </Link>
+            </a>
           </li>
           <li>
             <button type="button" onClick={leave} className={item}>

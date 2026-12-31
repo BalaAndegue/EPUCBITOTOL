@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   applicationName: 'ÉPUC Nkoabang',
   title: { template: '%s | ÉPUC Nkoabang', default: 'ÉPUC Nkoabang' },
   manifest: '/manifest.json',
-  themeColor: '#5a2390',
+  themeColor: '#4b1d7a',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '48x48' },

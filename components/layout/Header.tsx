@@ -9,13 +9,19 @@ import Icon from '@/components/Icon';
 import { locales } from '@/lib/locales';
 
 const pages = [
-  { key: 'about', path: '/about' },
   { key: 'activities', path: '/activities' },
+  { key: 'lessons', path: '/sunday-school' },
   { key: 'messages', path: '/messages' },
+  { key: 'announcements', path: '/announcements' },
   { key: 'bibles', path: '/bibles' },
+  { key: 'about', path: '/about' },
+  { key: 'contact', path: '/contact' },
+] as const;
+
+/** Affichées dans le menu du téléphone et au bas de chaque page. */
+const morePages = [
   { key: 'community', path: '/community' },
   { key: 'network', path: '/network' },
-  { key: 'contact', path: '/contact' },
 ] as const;
 
 type Props = { name: string; fullName: string; times: string[] };
@@ -75,11 +81,11 @@ export default function Header({ name, fullName, times }: Props) {
           </p>
           <div className="flex shrink-0 items-center gap-4">
             <Link
-              href={href('/announcements')}
-              aria-current={current('/announcements')}
+              href={href('/community')}
+              aria-current={current('/community')}
               className="hidden min-h-[2.5rem] items-center border-b-[3px] border-transparent font-semibold hover:underline aria-[current]:border-gold sm:flex"
             >
-              {t('announcements')}
+              {t('community')}
             </Link>
             {languages}
           </div>
@@ -136,19 +142,17 @@ export default function Header({ name, fullName, times }: Props) {
           className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.75rem)] overflow-y-auto border-b-2 border-gold bg-white nav:hidden"
         >
           <ul className="container-page py-2">
-            {[{ key: 'home', path: '' } as const, ...pages, { key: 'announcements', path: '/announcements' } as const].map(
-              ({ key, path }) => (
-                <li key={key} className="border-b border-line">
-                  <Link
-                    href={href(path)}
-                    aria-current={path ? current(path) : pathname === `/${locale}` ? 'page' : undefined}
-                    className="flex min-h-[3.25rem] items-center text-lg font-semibold aria-[current]:border-l-4 aria-[current]:border-gold aria-[current]:pl-3 aria-[current]:text-brand"
-                  >
-                    {t(key)}
-                  </Link>
-                </li>
-              )
-            )}
+            {[{ key: 'home', path: '' } as const, ...pages, ...morePages].map(({ key, path }) => (
+              <li key={key} className="border-b border-line">
+                <Link
+                  href={href(path)}
+                  aria-current={path ? current(path) : pathname === `/${locale}` ? 'page' : undefined}
+                  className="flex min-h-[3.25rem] items-center text-lg font-semibold aria-[current]:border-l-4 aria-[current]:border-gold aria-[current]:pl-3 aria-[current]:text-brand"
+                >
+                  {t(key)}
+                </Link>
+              </li>
+            ))}
             <li className="py-4">
               <Link href={href('/donate')} className="btn btn-primary w-full">
                 {t('donate')}

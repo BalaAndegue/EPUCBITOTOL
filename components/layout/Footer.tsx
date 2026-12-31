@@ -9,11 +9,12 @@ import { fixedGatherings } from '@/lib/schedule';
 
 const pages = [
   { key: 'home', path: '' },
-  { key: 'about', path: '/about' },
   { key: 'activities', path: '/activities' },
+  { key: 'lessons', path: '/sunday-school' },
   { key: 'messages', path: '/messages' },
   { key: 'announcements', path: '/announcements' },
   { key: 'bibles', path: '/bibles' },
+  { key: 'about', path: '/about' },
   { key: 'community', path: '/community' },
   { key: 'network', path: '/network' },
   { key: 'contact', path: '/contact' },

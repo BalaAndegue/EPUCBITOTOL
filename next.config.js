@@ -16,8 +16,10 @@ const nextConfig = {
   images: { unoptimized: true },
   experimental: {
     serverActions: true,
-    // Une photo réduite (2 Mo au plus) pèse un tiers de plus une fois encodée en base64.
+    // Une longue leçon mise en forme dépasse la limite habituelle de 1 Mo.
     serverActionsBodySizeLimit: '3mb',
+    // Ce paquet cherche « ws », facultatif, que le site n'utilise pas : Node le charge tel quel.
+    serverComponentsExternalPackages: ['@vercel/functions'],
   },
   async headers() {
     return [

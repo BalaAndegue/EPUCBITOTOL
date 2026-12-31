@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { formatDate } from '@/lib/dates';
 import { verseEmail } from '@/lib/emails';
-import { createMailer, mailFrom } from '@/lib/mailer';
+import { createMailer, getMailAccount, mailFrom } from '@/lib/mailer';
 import { prisma } from '@/lib/prisma';
 import { isAdmin } from '@/lib/require-admin';
 import { getSiteUrl } from '@/lib/site-url';
@@ -32,8 +32,9 @@ async function isAllowed(request: NextRequest): Promise<boolean> {
 export async function POST(request: NextRequest) {
   if (!(await isAllowed(request))) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
-  const mailer = createMailer();
-  if (!mailer) return NextResponse.json({ error: 'not_configured' }, { status: 503 });
+  const account = await getMailAccount();
+  if (!account) return NextResponse.json({ error: 'not_configured' }, { status: 503 });
+  const mailer = createMailer(account);
 
   const started = Date.now();
   const siteUrl = getSiteUrl();
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
         subscribers.map(({ id, email }) => {
           const query = `id=${encodeURIComponent(id)}&t=${signSubscriber(id)}`;
           return mailer.sendMail({
-            from: mailFrom(),
+            from: mailFrom(account),
             to: email,
             ...verseEmail({ ...content, unsubscribeUrl: `${siteUrl}/fr/unsubscribe?${query}` }),
             headers: {
