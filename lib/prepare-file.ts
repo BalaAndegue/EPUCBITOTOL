@@ -1,4 +1,4 @@
-import { extensionOf, formats, formatSize, maxBytes, type FileKind } from '@/lib/files';
+import { extensionOf, formats, formatSize, maxBytes, PREVIEW_SIDE, type FileKind } from '@/lib/files';
 
 /**
  * Prépare un fichier dans le navigateur, avant l'envoi : photos et vidéos allégées, position GPS et modèle du
@@ -19,7 +19,6 @@ export type PreparedFile = {
 export class FileProblem extends Error {}
 
 const PHOTO_SIDE = 1920;
-const PREVIEW_SIDE = 720;
 const VIDEO_SIDE = 1280;
 const VIDEO_BITRATE = 1_200_000;
 

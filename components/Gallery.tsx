@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Icon from '@/components/Icon';
-import { formatDuration, type AttachedFile } from '@/lib/files';
+import { formatDuration, pictureOf, type AttachedFile } from '@/lib/files';
 import { layRows } from '@/lib/photo-rows';
 
 type Props = {
@@ -117,23 +117,24 @@ export default function Gallery({ files, title, layout, more, eager = false }: P
         {shown.map((file, position) => {
           const ratio = ratios[position];
           const last = layout === 'mosaic' && position === shown.length - 1 && hidden > 0;
-          const picture = file.previewUrl ?? (file.kind === 'image' ? file.url : null);
+          const picture = pictureOf(file);
+          const first = eager && position === 0;
           const label = describe(file, position);
           const content = (
             <>
-              {picture && (
+              {picture.src && (
                 <img
-                  src={picture}
-                  srcSet={file.kind === 'image' && file.previewUrl && file.width ? `${file.previewUrl} 720w, ${file.url} ${file.width}w` : undefined}
+                  {...picture}
                   sizes={
                     layout === 'wall'
                       ? `(min-width: 1180px) ${Math.round(wide[position].share * 1116)}px, (min-width: 640px) ${Math.round(wide[position].share * 95)}vw, ${Math.round(narrow[position].share * 92)}vw`
                       : position === 0 && !upright
-                        ? '(min-width: 640px) 560px, 100vw'
-                        : '(min-width: 640px) 280px, 50vw'
+                        ? '(min-width: 640px) 560px, calc(100vw - 2.5rem)'
+                        : '(min-width: 640px) 280px, 46vw'
                   }
                   alt={last ? '' : label}
-                  loading={eager && position < 5 ? 'eager' : 'lazy'}
+                  loading={first ? 'eager' : 'lazy'}
+                  fetchPriority={first ? 'high' : undefined}
                   decoding="async"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   style={{ objectPosition: upright ? '50% 45%' : ratio < 1 ? '50% 28%' : '50% 40%' }}

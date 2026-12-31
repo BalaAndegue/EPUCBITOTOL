@@ -4,7 +4,7 @@
 export default function ChurchLogo({ height = 48, className = '' }: { height?: number; className?: string }) {
   return (
     <img
-      src="/site/logo.png"
+      src="/site/logo.webp"
       alt=""
       width={Math.round((height * 143) / 216)}
       height={height}

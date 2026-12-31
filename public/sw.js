@@ -1,5 +1,5 @@
 /* Service worker de l'ÉPUC Nkoabang : lecture hors connexion des pages déjà visitées. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const PAGES = `epuc-pages-${VERSION}`;
 const FILES = `epuc-files-${VERSION}`;
 const OFFLINE = '/offline.html';
@@ -8,7 +8,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(FILES)
-      .then((cache) => cache.addAll([OFFLINE, '/site/logo.png']))
+      .then((cache) => cache.addAll([OFFLINE, '/site/logo.webp']))
       .then(() => self.skipWaiting())
   );
 });
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(openPage(request));
-  } else if (/^\/(_next\/static|site\/photos|icons)\//.test(url.pathname) || url.pathname === '/site/logo.png') {
+  } else if (/^\/(_next\/static|site\/photos|icons)\//.test(url.pathname) || url.pathname === '/site/logo.webp') {
     event.respondWith(openFile(request));
   }
 });

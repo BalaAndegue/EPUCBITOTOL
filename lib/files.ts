@@ -27,6 +27,9 @@ const MB = 1024 * 1024;
 /** Poids maximal une fois le fichier préparé par le navigateur. */
 export const maxBytes: Record<FileKind, number> = { image: 5 * MB, video: 50 * MB, audio: 50 * MB, document: 20 * MB };
 
+/** Plus grand côté d'une vignette, en pixels. */
+export const PREVIEW_SIDE = 720;
+
 /** Stockage compris dans l'offre gratuite de Neon. */
 export const STORAGE_LIMIT = 5 * 1024 * MB;
 
@@ -66,6 +69,14 @@ export function toFileInfo(row: FileRow): FileInfo {
   };
 }
 
+/** Adresses d'une image pour la balise img : le navigateur ne prend la grande photo que si la vignette ne suffit pas. */
+export function pictureOf({ kind, url, previewUrl, width, height }: FileInfo): { src?: string; srcSet?: string } {
+  const src = previewUrl ?? (kind === 'image' ? url : undefined);
+  if (kind !== 'image' || !previewUrl || !width || !height) return { src };
+  const small = Math.round(width * Math.min(1, PREVIEW_SIDE / Math.max(width, height)));
+  return { src, srcSet: small < width ? `${previewUrl} ${small}w, ${url} ${width}w` : undefined };
+}
+
 /** Valeurs du texte « 12 photos et 2 vidéos ». */
 export const mediaCount = (total: number, videos: number) => ({
   photos: total - videos,
@@ -81,6 +92,7 @@ export const withoutExtension = (name: string) => name.replace(/\.[a-z0-9]{2,5}$
 /** Poids lisible : 850 Ko, 2,4 Mo. */
 export function formatSize(bytes: number, locale = 'fr'): string {
   const units = locale === 'en' ? ['KB', 'MB', 'GB'] : ['Ko', 'Mo', 'Go'];
+  if (bytes === 0) return `0 ${units[0]}`;
   let value = bytes / 1024;
   let unit = 0;
   while (value >= 1000 && unit < 2) {

@@ -165,7 +165,7 @@ export default async function HomePage({ params: { locale } }: Props) {
                 <li key={album.id} className={index === 0 && pictured.length === 3 ? 'md:row-span-2' : undefined}>
                   <AlbumCard
                     album={album}
-                    sizes={index === 0 ? '(min-width: 768px) 740px, 100vw' : '(min-width: 768px) 360px, 100vw'}
+                    sizes={`(min-width: 768px) ${index === 0 ? 740 : 360}px, calc(100vw - 2.5rem)`}
                     className={
                       pictured.length === 1
                         ? 'aspect-[4/3] md:aspect-[21/9]'

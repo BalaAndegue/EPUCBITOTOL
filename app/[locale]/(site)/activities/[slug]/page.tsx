@@ -85,7 +85,7 @@ export default async function AlbumPage({ params: { locale, slug } }: Props) {
             <ul className={`mt-7 grid gap-8 sm:grid-cols-2 ${others.length > 2 ? 'lg:grid-cols-3' : ''}`}>
               {others.map((other) => (
                 <li key={other.id}>
-                  <AlbumCard album={other} sizes="(min-width: 640px) 50vw, 100vw" className={others.length > 2 ? 'aspect-[4/3]' : 'aspect-[3/2]'} />
+                  <AlbumCard album={other} sizes="(min-width: 640px) 46vw, calc(100vw - 2.5rem)" className={others.length > 2 ? 'aspect-[4/3]' : 'aspect-[3/2]'} />
                 </li>
               ))}
             </ul>
