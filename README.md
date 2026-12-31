@@ -1,7 +1,8 @@
 # ÉPUC Nkoabang
 
 Site de l'assemblée de Nkoabang (Yaoundé) de l'Église Pentecôtiste Unie du Cameroun, en français et en anglais.
-Une administration en français permet de publier les annonces, les événements, les prédications, les départements et les témoignages.
+Une administration en français permet de publier les activités en images, les leçons de l'école du dimanche, les annonces,
+les événements, les prédications, les départements et les témoignages, avec leurs photos, vidéos, enregistrements et documents.
 
 ## Installer le site sur son ordinateur
 
@@ -14,7 +15,7 @@ cp .env.example .env
 npm install
 npm i -g neon@latest
 neon login
-neon link         # choisissez le projet du site : l'adresse de la base est écrite dans .env
+neon link         # choisissez le projet du site : l'accès à la base et aux fichiers est écrit dans .env
 ```
 
 Renseignez ensuite `ADMIN_USERNAME`, `ADMIN_PASSWORD` et `JWT_SECRET` dans `.env`, puis lancez `npm run dev`.
@@ -22,8 +23,8 @@ Renseignez ensuite `ADMIN_USERNAME`, `ADMIN_PASSWORD` et `JWT_SECRET` dans `.env
 - Site : http://localhost:3000
 - Administration : http://localhost:3000/fr/admin
 
-Votre ordinateur utilise alors la même base que le site en ligne : une annonce publiée ici paraît aussi là-bas.
-Pour essayer sans risque, travaillez sur une copie de la base, puis revenez à la vraie :
+Votre ordinateur utilise alors la même base et les mêmes fichiers que le site en ligne : une annonce publiée ici paraît aussi là-bas.
+Pour essayer sans risque, travaillez sur une copie, puis revenez à la vraie base :
 
 ```bash
 neon checkout dev --create   # crée la copie et la branche au site local
@@ -47,7 +48,7 @@ Pour la mise en ligne, voir [README_DEPLOY.md](README_DEPLOY.md).
 | Les couleurs | le début de `app/globals.css` |
 | Le paiement des dons par MTN et Orange | les variables `FAPSHI_*`, voir `README_DEPLOY.md` ; le code est dans `lib/payments.ts` |
 
-Les annonces, événements, prédications, départements et témoignages se gèrent dans l'administration, sans toucher au code.
+Tout le reste se gère dans l'administration, sans toucher au code : contenus, fichiers, compte d'envoi des emails, identifiant et mot de passe.
 
 ## Organisation du code
 
@@ -55,11 +56,13 @@ Les annonces, événements, prédications, départements et témoignages se gèr
 app/[locale]/(site)    pages publiques
 app/[locale]/admin     connexion et administration
 app/actions            actions appelées par les formulaires
-app/api                contact, verset, images, envoi et désabonnement des emails
+app/api                contact, verset, envoi de fichiers, envoi et désabonnement des emails
+app/fichiers           photos, vidéos et documents montrés aux visiteurs
 components             composants du site ; components/admin pour l'administration
-lib                    lecture de la base, validation, dates, emails, réglages
+lib                    lecture de la base, stockage des fichiers, validation, dates, emails, réglages
 messages               textes français et anglais
-prisma                 schémas de la base : SQLite en local, PostgreSQL en ligne
+prisma                 tables de la base
+neon.ts                services utilisés chez Neon, dont l'espace « uploads » des fichiers
 public                 images, icônes, documents à télécharger, mode hors connexion
 ```
 
@@ -67,8 +70,8 @@ Next.js 13 (App Router), TypeScript, Tailwind CSS, Prisma, next-intl.
 
 ## Couleurs
 
-Fond blanc, violet pour les boutons, les liens et les bandeaux, noir pour les textes, la barre du haut et le pied de page.
-L'or reste discret : filets, repères et références bibliques. Sur fond blanc, un texte doré utilise `--gold-ink`, plus foncé, pour rester lisible.
+Fond blanc cassé, violet pour les boutons, les liens et les bandeaux, noir pour les textes, la barre du haut et le pied de page.
+L'or reste discret : filets, repères et références bibliques. Sur fond clair, un texte doré utilise `--gold-ink`, plus foncé, pour rester lisible.
 
 ## Vérifier avant de publier
 

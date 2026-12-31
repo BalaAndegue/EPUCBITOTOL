@@ -26,7 +26,29 @@ Dans Vercel : Project Settings, puis Environment Variables.
 
 Sans `ADMIN_USERNAME`, `ADMIN_PASSWORD` et `JWT_SECRET`, la connexion à l'administration est refusée.
 
+L'identifiant et le mot de passe se changent ensuite dans l'administration (Réglages). Ceux de Vercel ne servent alors plus.
+En cas d'oubli, ouvrez la table `Setting` dans la console de Neon et supprimez la ligne `admin` : ceux de Vercel fonctionnent de nouveau.
+
+Ne changez pas `JWT_SECRET` sans raison : il protège aussi les réglages enregistrés dans l'administration, qu'il faudrait alors ressaisir.
+
+### Photos, vidéos et documents
+
+Les fichiers sont rangés chez Neon, dans l'espace `uploads`, à côté de la base. La commande `neon link` écrit les valeurs dans votre fichier `.env`, sous d'autres noms :
+
+| Variable sur Vercel | Ligne à recopier depuis `.env` |
+|---|---|
+| `STORAGE_ENDPOINT` | `AWS_ENDPOINT_URL_S3` |
+| `STORAGE_KEY_ID` | `AWS_ACCESS_KEY_ID` |
+| `STORAGE_SECRET` | `AWS_SECRET_ACCESS_KEY` |
+| `STORAGE_REGION` | `AWS_REGION` |
+
+Vercel réserve certains noms commençant par `AWS_`, d'où ce changement. Sans ces variables, le site s'affiche mais aucun fichier ne peut être ajouté.
+
 ### Emails : formulaire de contact et verset du jour
+
+Le plus simple est de les régler dans l'administration : « Réglages », puis « Emails ». Les étapes pour Gmail y sont expliquées, et un email d'essai part aussitôt. Aucune variable n'est alors nécessaire.
+
+Les variables suivantes ne servent que si rien n'est réglé dans l'administration :
 
 | Variable | Valeur |
 |---|---|
@@ -36,7 +58,7 @@ Sans `ADMIN_USERNAME`, `ADMIN_PASSWORD` et `JWT_SECRET`, la connexion à l'admin
 | `SMTP_FROM` | facultatif, le nom affiché : `"ÉPUC Nkoabang" <adresse@gmail.com>` |
 | `SMTP_HOST`, `SMTP_PORT` | seulement si vous n'utilisez pas Gmail |
 
-Sans ces variables, le formulaire propose au visiteur d'envoyer son message par WhatsApp.
+Sans compte d'envoi, les messages des visiteurs arrivent quand même dans l'administration, sous « Messages reçus ».
 
 ### Dons par MTN et Orange
 
@@ -75,7 +97,7 @@ Un envoi sur la branche `main` de GitHub déclenche la mise en ligne.
 ## 4. Vérifier
 
 1. Ouvrez `/fr/admin` : le tableau de bord indique ce qui est en place et ce qui reste à régler.
-2. Publiez une annonce, regardez-la sur `/fr/announcements`, puis supprimez-la.
+2. Publiez une activité avec une photo et une courte vidéo, regardez-la sur `/fr/activities`, puis supprimez-la.
 3. Envoyez-vous un message depuis `/fr/contact`.
 4. Si les dons sont branchés, faites un don de 100 FCFA depuis `/fr/donate`.
 
@@ -91,6 +113,15 @@ curl -X POST https://votre-site/api/newsletter -H "Authorization: Bearer $NEWSLE
 
 La réponse contient `next` s'il reste des abonnés. Rappelez alors l'adresse avec `-d '{"after":"valeur de next"}'`.
 
-## Images
+## Fichiers
 
-Les images ajoutées dans l'administration sont réduites par le navigateur, puis enregistrées dans la base (2 Mo au plus par image).
+Le navigateur prépare chaque fichier avant l'envoi : les photos sont réduites et leur position GPS est effacée, les vidéos trop lourdes sont allégées. Le fichier part ensuite directement chez Neon.
+
+| Type | Formats | Poids maximal après préparation |
+|---|---|---|
+| Photos | JPG, PNG, WebP, HEIC selon le navigateur | 5 Mo |
+| Vidéos | MP4, MOV, WebM | 50 Mo, environ cinq minutes |
+| Enregistrements | MP3, M4A, OGG | 50 Mo |
+| Documents | PDF, Word, PowerPoint, Excel, OpenDocument, texte | 20 Mo |
+
+L'offre gratuite de Neon comprend 5 Go de fichiers et 5 Go de téléchargements par mois. Vercel garde une copie des fichiers de moins de 10 Mo pour ne pas les redemander à Neon. Pour une longue vidéo, mieux vaut la publier sur YouTube et coller son lien.
