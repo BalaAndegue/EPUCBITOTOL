@@ -1,140 +1,123 @@
 import Link from 'next/link';
-import SiteIcon from '@/components/SiteIcon';
-import NewsletterForm from '../NewsletterForm';
-import ChurchLogo from '@/components/ChurchLogo';
-import BrandMark from '@/components/BrandMark';
+import { getLocale, getTranslations } from 'next-intl/server';
+import BrandMark, { type BrandId } from '@/components/BrandMark';
+import CookieSettingsButton from '@/components/CookieSettingsButton';
+import NewsletterForm from '@/components/NewsletterForm';
+import { church, socialPages } from '@/lib/site-config';
 import { getWhatsAppGroupHref } from '@/lib/site-links';
-import { getTranslations } from 'next-intl/server';
-import { getLocale } from 'next-intl/server';
+import { fixedGatherings } from '@/lib/schedule';
+
+const pages = [
+  { key: 'home', path: '' },
+  { key: 'about', path: '/about' },
+  { key: 'activities', path: '/activities' },
+  { key: 'messages', path: '/messages' },
+  { key: 'announcements', path: '/announcements' },
+  { key: 'bibles', path: '/bibles' },
+  { key: 'community', path: '/community' },
+  { key: 'network', path: '/network' },
+  { key: 'contact', path: '/contact' },
+  { key: 'donate', path: '/donate' },
+  { key: 'marketplace', path: '/marketplace' },
+] as const;
 
 export default async function Footer() {
-  const locale = await getLocale();
-  const t  = await getTranslations('Footer');
-  const nt = await getTranslations('Navigation');
+  const [locale, t, nav, common, access, schedule] = await Promise.all([
+    getLocale(),
+    getTranslations('Footer'),
+    getTranslations('Navigation'),
+    getTranslations('Common'),
+    getTranslations('Access'),
+    getTranslations('Schedule'),
+  ]);
 
-  const loc = (path: string) => `/${locale}${path === '/' ? '' : path}`;
-
-  const quickLinks = ['home', 'about', 'activities', 'messages', 'community', 'network', 'contact', 'donate'] as const;
-  const hrefs      = ['/', '/about', '/activities', '/messages', '/community', '/network', '/contact', '/donate'];
-
-  const schedule = [
-    { name: t('s1_name'), time: t('s1_time') },
-    { name: t('s2_name'), time: t('s2_time') },
-    { name: t('s3_name'), time: t('s3_time') },
-    { name: t('s4_name'), time: t('s4_time') },
-    { name: t('s5_name'), time: t('s5_time') },
+  const social = [
+    ...socialPages.flatMap(({ name, url }) => (url ? [{ name, url }] : [])),
+    { name: 'WhatsApp', url: getWhatsAppGroupHref() },
   ];
+  const link = 'hover:underline hover:decoration-gold hover:decoration-2 hover:underline-offset-4';
 
   return (
-    <footer style={{ background: 'var(--church-dark)', borderTop: '2px solid rgba(201,151,58,0.40)' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
-
-          {/* Logo & Description */}
-          <div className="sm:col-span-2 lg:col-span-1 space-y-5">
-            <Link href={loc('/')} className="flex items-center gap-3 group">
-              <ChurchLogo size={40} className="rounded-xl" />
-              <div>
-                <p className="font-heading font-bold text-white text-base leading-tight">ÉPUC NKOABANG</p>
-                <p className="text-[10px] tracking-widest uppercase" style={{ color: 'rgba(201,151,58,0.55)' }}>
-                  {t('logo_subtitle')}
-                </p>
-              </div>
-            </Link>
-            <p className="text-white/70 text-sm leading-relaxed">{t('description')}</p>
-            <div className="flex gap-2.5">
-              {([
-                { brand: 'facebook' as const,  href: '#',                           label: 'Facebook'  },
-                { brand: 'instagram' as const, href: '#',                           label: 'Instagram' },
-                { brand: 'youtube' as const,   href: '#',                           label: 'YouTube'   },
-                { brand: 'whatsapp' as const,  href: getWhatsAppGroupHref(), label: 'WhatsApp'  },
-              ]).map(({ brand, href, label }) => (
-                <Link key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined}
-                  aria-label={label}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-200 hover:scale-110 bg-white/95 shadow-sm"
-                  style={{ border: '1px solid rgba(201,151,58,0.35)' }}>
-                  <BrandMark brand={brand} size={18} />
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Navigation */}
-          <div>
-            <h4 className="text-white font-semibold text-xs uppercase tracking-widest mb-5 flex items-center gap-2">
-              <span className="w-4 h-0.5 bg-[var(--church-gold)] inline-block" />
-              {t('nav_title')}
-            </h4>
-            <ul className="space-y-2.5">
-              {quickLinks.map((k, i) => (
-                <li key={k}>
-                  <Link href={loc(hrefs[i])}
-                    className="text-white/70 hover:text-[var(--church-gold)] transition-colors text-sm">
-                    {nt(k)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Horaires */}
-          <div>
-            <h4 className="text-white font-semibold text-xs uppercase tracking-widest mb-5 flex items-center gap-2">
-              <span className="w-4 h-0.5 bg-[var(--church-gold)] inline-block" />
-              {t('hours_title')}
-            </h4>
-            <ul className="space-y-3">
-              {schedule.map(s => (
-                <li key={s.name} className="flex justify-between items-start gap-2 border-b pb-2.5 last:border-0 last:pb-0"
-                  style={{ borderColor: 'rgba(255,255,255,.06)' }}>
-                  <span className="text-white/75 text-xs font-medium">{s.name}</span>
-                  <span className="text-xs flex-shrink-0" style={{ color: 'rgba(201,151,58,0.75)' }}>{s.time}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact + Newsletter */}
-          <div className="space-y-5">
-            <div>
-              <h4 className="text-white font-semibold text-xs uppercase tracking-widest mb-5 flex items-center gap-2">
-                <span className="w-4 h-0.5 bg-[var(--church-gold)] inline-block" />
-                {t('contact_title')}
-              </h4>
-              <div className="space-y-3 text-xs">
-                <div className="flex items-start gap-3">
-                  <SiteIcon icon="mapPin" size={18} className="mt-0.5 flex-shrink-0" />
-                  <div className="text-white/70 leading-relaxed">
-                    <p className="text-white/90 font-medium">{t('address1')}</p>
-                    <p>{t('address2')}</p>
-                    <p>{t('address3')}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <SiteIcon icon="phone" size={18} className="flex-shrink-0" />
-                  <p className="text-white/70">+237 6 78 34 60 11</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <SiteIcon icon="email" size={18} className="flex-shrink-0" />
-                  <p className="text-white/70">descieux758@gmail.com</p>
-                </div>
-              </div>
-            </div>
-            <NewsletterForm />
-          </div>
+    <footer className="on-dark border-t-4 border-gold bg-ink text-white">
+      <div className="container-page grid gap-x-10 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1.35fr]">
+        <div>
+          <p className="font-heading text-xl font-bold">{common('church')}</p>
+          <p className="mt-1">{common('church_full')}</p>
+          <address className="mt-4 not-italic text-white/80">
+            {access('address')}
+            <br />
+            {access('landmark')}
+            <br />
+            {access('city')}
+          </address>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+            {social.map(({ name, url }) => (
+              <li key={name}>
+                <a href={url} target="_blank" rel="noopener noreferrer" className={`flex min-h-[2.25rem] items-center gap-2 ${link}`}>
+                  <BrandMark brand={name.toLowerCase() as BrandId} size={20} className="invert" />
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Bas */}
-        <div className="mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-white/60"
-          style={{ borderTop: '1px solid rgba(255,255,255,.06)' }}>
-          <p>© {new Date().getFullYear()} ÉPUC Nkoabang. {t('rights')}</p>
-          <p className="text-white/50 italic text-center hidden sm:block">
-            {t('verse')} <span className="not-italic ml-1" style={{ color: 'rgba(201,151,58,0.70)' }}>{t('verse_ref')}</span>
-          </p>
-          <div className="flex gap-4">
-            <Link href="#" className="hover:text-white/60 transition-colors">{t('privacy')}</Link>
-            <Link href="#" className="hover:text-white/60 transition-colors">{t('legal')}</Link>
-          </div>
+        <div>
+          <h2 className="font-sans text-base font-bold tracking-normal text-gold">{t('schedule_title')}</h2>
+          <ul className="mt-3 space-y-3">
+            {fixedGatherings.map(({ id }) => (
+              <li key={id}>
+                {schedule(`${id}_name`)}
+                <span className="block text-white/80">
+                  {schedule(`${id}_when`)}, {schedule(`${id}_time` as 'sunday_time')}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <h2 className="mt-8 font-sans text-base font-bold tracking-normal text-gold">{t('contact_title')}</h2>
+          <ul className="mt-3 space-y-2">
+            {church.phones.slice(0, 2).map(({ display, tel }) => (
+              <li key={tel}>
+                <a href={`tel:${tel}`} className={link}>
+                  {display}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={`mailto:${church.emails[0]}`} className={`break-words ${link}`}>
+                {church.emails[0]}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <nav aria-label={t('pages_title')}>
+          <h2 className="font-sans text-base font-bold tracking-normal text-gold">{t('pages_title')}</h2>
+          <ul className="mt-3 space-y-2">
+            {pages.map(({ key, path }) => (
+              <li key={key}>
+                <Link href={`/${locale}${path}`} className={link}>
+                  {nav(key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <NewsletterForm />
+      </div>
+
+      <div className="border-t border-white/20">
+        <div className="container-page flex flex-wrap gap-x-6 gap-y-2 py-5 text-[0.9375rem] text-white/80">
+          <p className="mr-auto">{t('registration', { number: church.registration })}</p>
+          <Link href={`/${locale}/privacy`} className={link}>
+            {t('privacy')}
+          </Link>
+          <Link href={`/${locale}/legal`} className={link}>
+            {t('legal')}
+          </Link>
+          <CookieSettingsButton label={t('cookies')} className={link} />
         </div>
       </div>
     </footer>

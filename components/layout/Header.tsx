@@ -1,338 +1,162 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import {
-  Menu, X, Heart, Users, Calendar, MessageSquare,
-  Phone, Home, ChevronRight, Bell, Globe, HandHeart, Sparkles,
-} from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import ChurchLogo from '@/components/ChurchLogo';
+import Icon from '@/components/Icon';
+import { locales } from '@/lib/locales';
 
-// ─── colour tokens ────────────────────────────────────────────────────────────
-const GOLD        = '#C9973A';
-const GOLD_LIGHT  = '#E8B84B';
-const GOLD_DIM    = 'rgba(201,151,58,0.65)';
-const GOLD_RING   = 'rgba(201,151,58,0.40)';
-const GOLD_TINT   = 'rgba(201,151,58,0.12)';
-const WHITE_65    = 'rgba(255,255,255,0.65)';
-const WHITE_40    = 'rgba(255,255,255,0.40)';
-const WHITE_08    = 'rgba(255,255,255,0.08)';
-const WHITE_06    = 'rgba(255,255,255,0.06)';
-const WHITE_10    = 'rgba(255,255,255,0.10)';
-const BG_TOP      = 'rgba(8,9,14,0.75)';
-const BG_SCROLLED = 'rgba(8,9,14,0.92)';
-const DRAWER_BG   = '#0D1425';
-
-// ─── nav items ────────────────────────────────────────────────────────────────
-const nav = [
-  { key: 'home',        href: '/',            icon: Home },
-  { key: 'about',       href: '/about',       icon: Heart },
-  { key: 'activities',  href: '/activities',  icon: Calendar },
-  { key: 'messages',    href: '/messages',    icon: MessageSquare },
-  { key: 'marketplace', href: '/marketplace', icon: Sparkles },
-  { key: 'community',   href: '/community',   icon: Users },
-  { key: 'network',     href: '/network',     icon: Globe },
-  { key: 'contact',     href: '/contact',     icon: Phone },
+const pages = [
+  { key: 'about', path: '/about' },
+  { key: 'activities', path: '/activities' },
+  { key: 'messages', path: '/messages' },
+  { key: 'bibles', path: '/bibles' },
+  { key: 'community', path: '/community' },
+  { key: 'network', path: '/network' },
+  { key: 'contact', path: '/contact' },
 ] as const;
 
-// ─── component ────────────────────────────────────────────────────────────────
-export default function Header({ locale }: { locale: string }) {
-  const t        = useTranslations('Navigation');
+type Props = { name: string; fullName: string; times: string[] };
+
+export default function Header({ name, fullName, times }: Props) {
+  const t = useTranslations('Navigation');
+  const locale = useLocale();
   const pathname = usePathname();
-  const router   = useRouter();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
 
-  const [open,    setOpen]    = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
 
-  // scroll listener
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 8);
-    window.addEventListener('scroll', fn, { passive: true });
-    return () => window.removeEventListener('scroll', fn);
-  }, []);
-
-  // lock body when drawer open
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // helpers
-  const link       = (p: string) => `/${locale}${p === '/' ? '' : p}`;
-  const active     = (href: string) =>
-    href === '/' ? pathname === link(href) : pathname.startsWith(link(href));
-  const switchLocale = (l: string) => {
-    router.push(pathname.replace(`/${locale}`, `/${l}`));
-    setOpen(false);
-  };
+  const href = (path: string) => `/${locale}${path}`;
+  const current = (path: string) => (pathname.startsWith(href(path)) ? 'page' : undefined);
 
+  const languages = (
+    <div className="flex" role="group" aria-label={t('language')}>
+      {locales.map((code) => (
+        <Link
+          key={code}
+          href={pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${code}`)}
+          hrefLang={code}
+          lang={code}
+          aria-current={code === locale ? 'true' : undefined}
+          className="flex min-h-[2.5rem] min-w-[2.75rem] items-center justify-center border-b-[3px] border-transparent font-semibold hover:underline aria-[current]:border-gold"
+        >
+          {code.toUpperCase()}
+          <span className="sr-only"> {code === 'fr' ? 'Français' : 'English'}</span>
+        </Link>
+      ))}
+    </div>
+  );
+
+  // « contents » : la barre blanche reste collée en haut pendant tout le défilement de la page.
   return (
-    <>
-      {/* ── Header bar ─────────────────────────────────────────────────────── */}
-      <header
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-        style={{
-          background: scrolled ? BG_SCROLLED : BG_TOP,
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          boxShadow: scrolled ? '0 2px 28px rgba(0,0,0,0.50)' : 'none',
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 w-full min-w-0">
-          <div className="flex items-center min-w-0" style={{ height: 72, gap: 0 }}>
-
-            {/* ── Logo (far left) ──────────────────────────────────────────── */}
-            <Link href={link('/')} className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-[55%] sm:max-w-none flex-shrink py-3 mr-auto lg:mr-0">
-              <ChurchLogo size={36} priority />
-              <div className="min-w-0">
-                <p className="font-heading font-bold text-white text-xs sm:text-base leading-tight tracking-wide truncate">
-                  ÉPUC NKOABANG
-                </p>
-                <p
-                  className="text-[10px] font-medium tracking-widest uppercase hidden sm:block"
-                  style={{ color: GOLD_DIM }}
-                >
-                  Yaoundé · Cameroun
-                </p>
-              </div>
-            </Link>
-
-            {/* ── Desktop nav (middle-right) ───────────────────────────────── */}
-            <nav className="hidden lg:flex items-center gap-1 mx-8">
-              {nav.map(item => {
-                const isAct = active(item.href);
-                return (
-                  <Link
-                    key={item.key}
-                    href={link(item.href)}
-                    className="relative group px-3 py-2 text-sm font-medium transition-colors duration-200"
-                    style={{ color: isAct ? GOLD_LIGHT : WHITE_65 }}
-                  >
-                    {/* hover underline animation */}
-                    <span
-                      className="absolute inset-x-3 bottom-1 h-px transition-transform duration-200 origin-left"
-                      style={{
-                        background: GOLD_LIGHT,
-                        transform: isAct ? 'scaleX(1)' : 'scaleX(0)',
-                      }}
-                      aria-hidden="true"
-                    />
-                    {/* text — white on hover via CSS group */}
-                    <span className="relative group-hover:text-white transition-colors duration-200">
-                      {t(item.key as any)}
-                    </span>
-                    {/* active gold dot */}
-                    {isAct && (
-                      <span
-                        className="absolute left-1/2 -translate-x-1/2 -bottom-0.5 w-1 h-1 rounded-full"
-                        style={{ background: GOLD }}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* ── Desktop actions (far right) ──────────────────────────────── */}
-            <div className="hidden lg:flex items-center gap-3 ml-auto">
-
-              {/* FR | EN pill toggle */}
-              <div
-                className="flex items-center rounded-full overflow-hidden"
-                style={{ border: `1px solid ${GOLD_RING}` }}
-              >
-                {(['fr', 'en'] as const).map((l, i) => (
-                  <button
-                    key={l}
-                    onClick={() => switchLocale(l)}
-                    className="px-3 py-1.5 text-xs font-bold transition-all duration-200"
-                    style={
-                      locale === l
-                        ? { background: `linear-gradient(135deg,${GOLD},${GOLD_LIGHT})`, color: '#1C1917' }
-                        : { color: WHITE_40, borderLeft: i ? `1px solid ${GOLD_RING}` : undefined }
-                    }
-                    aria-label={`Switch to ${l.toUpperCase()}`}
-                  >
-                    {l.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-
-              {/* Announcements bell pill */}
-              <Link
-                href={link('/announcements')}
-                className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 hover:bg-opacity-25"
-                style={{
-                  border: `1px solid ${GOLD_RING}`,
-                  color: GOLD_LIGHT,
-                  background: active('/announcements')
-                    ? `linear-gradient(135deg,${GOLD},${GOLD_LIGHT})`
-                    : GOLD_TINT,
-                }}
-              >
-                <Bell className="w-4 h-4" />
-                <span>{t('announcements' as any)}</span>
-              </Link>
-
-              {/* Donate solid-gold button */}
-              <Link
-                href={link('/donate')}
-                className="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-bold transition-all duration-200 hover:opacity-90 active:scale-95"
-                style={{
-                  background: `linear-gradient(135deg,${GOLD},${GOLD_LIGHT})`,
-                  color: '#1C1917',
-                }}
-              >
-                <HandHeart className="w-4 h-4" />
-                {t('donate_btn')}
-              </Link>
-            </div>
-
-            {/* ── Mobile hamburger (far right) ─────────────────────────────── */}
-            <button
-              className="lg:hidden p-2 rounded-xl transition-colors text-white flex-shrink-0"
-              style={{ background: WHITE_08 }}
-              onClick={() => setOpen(!open)}
-              aria-label={open
-                ? (locale === 'fr' ? 'Fermer le menu' : 'Close menu')
-                : (locale === 'fr' ? 'Ouvrir le menu' : 'Open menu')
-              }
+    <header className="contents">
+      <div className="on-dark bg-ink text-white">
+        <div className="container-page flex items-center justify-between gap-4 text-[0.9375rem]">
+          <p className="truncate">
+            {times.map((time, index) => (
+              <span key={time} className={index > 0 ? 'ml-5 hidden sm:inline' : undefined}>
+                {time}
+              </span>
+            ))}
+          </p>
+          <div className="flex shrink-0 items-center gap-4">
+            <Link
+              href={href('/announcements')}
+              aria-current={current('/announcements')}
+              className="hidden min-h-[2.5rem] items-center border-b-[3px] border-transparent font-semibold hover:underline aria-[current]:border-gold sm:flex"
             >
-              {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-
+              {t('announcements')}
+            </Link>
+            {languages}
           </div>
         </div>
-      </header>
+      </div>
 
-      {/* ── Mobile overlay ──────────────────────────────────────────────────── */}
-      <div
-        className={`fixed inset-0 bg-black/60 z-40 lg:hidden transition-opacity duration-300 ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-        onClick={() => setOpen(false)}
-        aria-hidden="true"
-      />
+      <div className="sticky top-0 z-40 border-b border-line bg-white">
+        <div className="container-page flex h-[4.75rem] items-center gap-6">
+          <Link href={`/${locale}`} className="mr-auto flex min-w-0 items-center gap-3">
+            <ChurchLogo height={56} />
+            <span className="min-w-0 leading-tight">
+              <span className="block font-heading text-[1.1875rem] font-bold tracking-tight">{name}</span>
+              <span className="hidden text-[0.875rem] text-ink-soft min-[420px]:block">{fullName}</span>
+            </span>
+          </Link>
 
-      {/* ── Mobile full-screen drawer ────────────────────────────────────────── */}
-      <aside
-        className={`fixed top-0 right-0 h-full w-80 max-w-[90vw] z-50 lg:hidden flex flex-col transition-transform duration-300 ease-in-out ${open ? 'translate-x-0' : 'translate-x-full'}`}
-        style={{ background: DRAWER_BG }}
-        aria-label="Menu navigation"
-      >
-        {/* Drawer header — logo top-left, close right */}
-        <div
-          className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: `1px solid ${WHITE_10}` }}
-        >
-          <div className="flex items-center gap-3">
-            <ChurchLogo size={36} priority />
-            <div>
-              <p className="font-bold text-white text-sm leading-tight">ÉPUC Nkoabang</p>
-              <p className="text-[9px] font-medium tracking-widest uppercase" style={{ color: GOLD_DIM }}>
-                Yaoundé · Cameroun
-              </p>
-            </div>
-          </div>
+          <nav aria-label={t('label')} className="hidden nav:block">
+            <ul className="flex">
+              {pages.map(({ key, path }) => (
+                <li key={key}>
+                  <Link
+                    href={href(path)}
+                    aria-current={current(path)}
+                    className="flex h-[4.75rem] items-center border-b-[3px] border-t-[3px] border-transparent px-2.5 text-base font-semibold hover:text-brand aria-[current]:border-b-gold aria-[current]:text-brand"
+                  >
+                    {t(key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <Link href={href('/donate')} className="btn btn-primary btn-sm hidden shrink-0 sm:inline-flex">
+            {t('donate')}
+          </Link>
+
           <button
-            onClick={() => setOpen(false)}
-            className="p-1.5 rounded-lg transition-colors"
-            style={{ background: WHITE_06, color: WHITE_40 }}
-            aria-label={locale === 'fr' ? 'Fermer le menu' : 'Close menu'}
+            ref={toggle}
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="menu-mobile"
+            aria-label={open ? t('menu_close') : t('menu_open')}
+            className="-mr-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-brand nav:hidden"
           >
-            <X className="w-5 h-5" />
+            <Icon name={open ? 'close' : 'menu'} className="h-7 w-7" />
           </button>
         </div>
 
-        {/* Nav links with icons */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
-          {nav.map(item => {
-            const Icon  = item.icon;
-            const isAct = active(item.href);
-            return (
-              <Link
-                key={item.key}
-                href={link(item.href)}
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-4 py-3 rounded-xl transition-all"
-                style={
-                  isAct
-                    ? { background: GOLD_TINT, color: GOLD_LIGHT }
-                    : { color: WHITE_65 }
-                }
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-8 h-8 rounded-lg flex items-center justify-center"
-                    style={{ background: isAct ? 'rgba(201,151,58,0.18)' : WHITE_06 }}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <span className="font-medium text-sm">{t(item.key as any)}</span>
-                </div>
-                <ChevronRight className="w-4 h-4" style={{ color: WHITE_40 }} />
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Drawer footer — locale toggle + announcements + donate */}
-        <div
-          className="px-4 pb-6 pt-3 space-y-3"
-          style={{ borderTop: `1px solid ${WHITE_10}` }}
+        <nav
+          id="menu-mobile"
+          aria-label={t('label')}
+          hidden={!open}
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.75rem)] overflow-y-auto border-b-2 border-gold bg-white nav:hidden"
         >
-          {/* FR / EN toggle */}
-          <div
-            className="flex rounded-xl overflow-hidden"
-            style={{ border: `1px solid ${WHITE_10}` }}
-          >
-            {([['fr', 'FR · Français'], ['en', 'EN · English']] as const).map(([l, label]) => (
-              <button
-                key={l}
-                onClick={() => switchLocale(l)}
-                className="flex-1 py-2.5 text-xs font-bold transition-all duration-200"
-                style={
-                  locale === l
-                    ? { background: `linear-gradient(135deg,${GOLD},${GOLD_LIGHT})`, color: '#1C1917' }
-                    : { color: WHITE_40 }
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* Announcements */}
-          <Link
-            href={link('/announcements')}
-            onClick={() => setOpen(false)}
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-bold text-sm transition-all duration-200"
-            style={{
-              background: GOLD_TINT,
-              color: GOLD_LIGHT,
-              border: `1px solid ${GOLD_RING}`,
-            }}
-          >
-            <Bell className="w-4 h-4" />
-            {t('announcements' as any)}
-          </Link>
-
-          {/* Donate */}
-          <Link
-            href={link('/donate')}
-            onClick={() => setOpen(false)}
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-bold text-sm transition-all duration-200 hover:opacity-90"
-            style={{
-              background: `linear-gradient(135deg,${GOLD},${GOLD_LIGHT})`,
-              color: '#1C1917',
-            }}
-          >
-            <HandHeart className="w-4 h-4" />
-            {t('donate_btn')}
-          </Link>
-        </div>
-      </aside>
-    </>
+          <ul className="container-page py-2">
+            {[{ key: 'home', path: '' } as const, ...pages, { key: 'announcements', path: '/announcements' } as const].map(
+              ({ key, path }) => (
+                <li key={key} className="border-b border-line">
+                  <Link
+                    href={href(path)}
+                    aria-current={path ? current(path) : pathname === `/${locale}` ? 'page' : undefined}
+                    className="flex min-h-[3.25rem] items-center text-lg font-semibold aria-[current]:border-l-4 aria-[current]:border-gold aria-[current]:pl-3 aria-[current]:text-brand"
+                  >
+                    {t(key)}
+                  </Link>
+                </li>
+              )
+            )}
+            <li className="py-4">
+              <Link href={href('/donate')} className="btn btn-primary w-full">
+                {t('donate')}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
   );
 }

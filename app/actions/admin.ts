@@ -1,154 +1,93 @@
 'use server';
 
+import { ZodError } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { verifySession } from './auth';
-import { cookies, headers } from 'next/headers';
-import { revalidatePath } from 'next/cache';
+import { isAdmin } from '@/lib/require-admin';
+import { announcementInput, departmentInput, eventInput, sermonInput, testimonialInput } from '@/lib/validation';
 
-// Helper to ensure admin only
-async function checkAdmin() {
-    const token = cookies().get('epuc_session')?.value;
-    const isValid = await verifySession(token);
-    if (!isValid) throw new Error('Unauthorized');
-}
+export type ActionResult = { ok: true } | { ok: false; error: string };
 
 /**
- * Get global statistics for the Admin Dashboard
+ * Vérifie la session, puis exécute l'action. Les pages qui lisent la base sont rendues à chaque visite :
+ * il n'y a aucun cache à vider.
  */
-export async function getAdminStats() {
-    try {
-        await checkAdmin();
-
-        const [eventsCount, announcementsCount, testimonialsTotal, testimonialsPending, departmentsCount, subscribersCount, sermonsCount] = await Promise.all([
-            prisma.event.count(),
-            prisma.announcement.count(),
-            prisma.testimonial.count(),
-            prisma.testimonial.count({ where: { isApproved: false } }),
-            prisma.department.count(),
-            prisma.subscriber.count(),
-            prisma.sermon.count(),
-        ]);
-
-        return {
-            success: true,
-            data: {
-                events: eventsCount,
-                announcements: announcementsCount,
-                testimonials: {
-                    total: testimonialsTotal,
-                    pending: testimonialsPending
-                },
-                departments: departmentsCount,
-                subscribers: subscribersCount,
-                sermons: sermonsCount,
-            }
-        };
-    } catch (error) {
-        console.error('Failed to get admin stats:', error);
-        return { success: false, error: 'Unauthorized or failed to fetch stats' };
+async function run(action: () => Promise<unknown>): Promise<ActionResult> {
+  if (!(await isAdmin())) return { ok: false, error: 'Votre session a expiré. Reconnectez-vous.' };
+  try {
+    await action();
+  } catch (error) {
+    if (error instanceof ZodError) return { ok: false, error: error.issues[0].message };
+    if ((error as { code?: string }).code === 'P2025') {
+      return { ok: false, error: 'Cet élément n’existe plus. Rechargez la page.' };
     }
+    console.error('Action d’administration refusée', error);
+    return { ok: false, error: 'L’enregistrement a échoué. Réessayez dans quelques minutes.' };
+  }
+  return { ok: true };
 }
 
-/**
- * Delete an Announcement
- */
-export async function deleteAnnouncement(id: string) {
-    try {
-        await checkAdmin();
-        await prisma.announcement.delete({ where: { id } });
-
-        revalidatePath('/');
-        revalidatePath('/[locale]', 'page');
-        revalidatePath('/[locale]/announcements', 'page');
-        revalidatePath('/[locale]/admin', 'page');
-        revalidatePath('/[locale]/admin/announcements', 'page');
-
-        return { success: true };
-    } catch (error) {
-        console.error('Failed to delete announcement:', error);
-        return { success: false, error: 'Failed to delete' };
-    }
+export async function saveEvent(id: string | null, values: unknown) {
+  return run(async () => {
+    const data = eventInput.parse(values);
+    await (id ? prisma.event.update({ where: { id }, data }) : prisma.event.create({ data }));
+  });
 }
 
-/**
- * Delete an Event
- */
 export async function deleteEvent(id: string) {
-    try {
-        await checkAdmin();
-        await prisma.event.delete({ where: { id } });
-
-        revalidatePath('/');
-        revalidatePath('/[locale]', 'page');
-        revalidatePath('/[locale]/admin', 'page');
-        revalidatePath('/[locale]/admin/events', 'page');
-
-        return { success: true };
-    } catch (error) {
-        console.error('Failed to delete event:', error);
-        return { success: false, error: 'Failed to delete event' };
-    }
+  return run(() => prisma.event.delete({ where: { id } }));
 }
 
-/**
- * Delete a Department
- */
+export async function saveAnnouncement(id: string | null, values: unknown) {
+  return run(async () => {
+    const data = announcementInput.parse(values);
+    await (id ? prisma.announcement.update({ where: { id }, data }) : prisma.announcement.create({ data }));
+  });
+}
+
+export async function deleteAnnouncement(id: string) {
+  return run(() => prisma.announcement.delete({ where: { id } }));
+}
+
+export async function saveDepartment(id: string | null, values: unknown) {
+  return run(async () => {
+    const data = departmentInput.parse(values);
+    await (id ? prisma.department.update({ where: { id }, data }) : prisma.department.create({ data }));
+  });
+}
+
 export async function deleteDepartment(id: string) {
-    try {
-        await checkAdmin();
-        await prisma.department.delete({ where: { id } });
-
-        revalidatePath('/');
-        revalidatePath('/[locale]', 'page');
-        revalidatePath('/[locale]/admin', 'page');
-        revalidatePath('/[locale]/admin/departments', 'page');
-
-        return { success: true };
-    } catch (error) {
-        console.error('Failed to delete department:', error);
-        return { success: false, error: 'Failed to delete department' };
-    }
+  return run(() => prisma.department.delete({ where: { id } }));
 }
 
-/**
- * Delete a Testimonial
- */
+export async function saveSermon(id: string | null, values: unknown) {
+  return run(async () => {
+    const data = sermonInput.parse(values);
+    await (id ? prisma.sermon.update({ where: { id }, data }) : prisma.sermon.create({ data }));
+  });
+}
+
+export async function deleteSermon(id: string) {
+  return run(() => prisma.sermon.delete({ where: { id } }));
+}
+
+/** Un témoignage saisi par l'administration est publié aussitôt. */
+export async function saveTestimonial(id: string | null, values: unknown) {
+  return run(async () => {
+    const data = testimonialInput.parse(values);
+    await (id
+      ? prisma.testimonial.update({ where: { id }, data })
+      : prisma.testimonial.create({ data: { ...data, isApproved: true } }));
+  });
+}
+
+export async function publishTestimonial(id: string, isApproved: boolean) {
+  return run(() => prisma.testimonial.update({ where: { id }, data: { isApproved: Boolean(isApproved) } }));
+}
+
 export async function deleteTestimonial(id: string) {
-    try {
-        await checkAdmin();
-        await prisma.testimonial.delete({ where: { id } });
-
-        revalidatePath('/');
-        revalidatePath('/[locale]', 'page');
-        revalidatePath('/[locale]/admin', 'page');
-        revalidatePath('/[locale]/admin/testimonials', 'page');
-
-        return { success: true };
-    } catch (error) {
-        console.error('Failed to delete testimonial:', error);
-        return { success: false, error: 'Failed to delete testimonial' };
-    }
+  return run(() => prisma.testimonial.delete({ where: { id } }));
 }
 
-/**
- * Approve a Testimonial
- */
-export async function approveTestimonial(id: string) {
-    try {
-        await checkAdmin();
-        await prisma.testimonial.update({
-            where: { id },
-            data: { isApproved: true }
-        });
-
-        revalidatePath('/');
-        revalidatePath('/[locale]', 'page');
-        revalidatePath('/[locale]/admin', 'page');
-        revalidatePath('/[locale]/admin/testimonials', 'page');
-
-        return { success: true };
-    } catch (error) {
-        console.error('Failed to approve testimonial:', error);
-        return { success: false, error: 'Failed to approve testimonial' };
-    }
+export async function deleteSubscriber(id: string) {
+  return run(() => prisma.subscriber.delete({ where: { id } }));
 }

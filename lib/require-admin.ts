@@ -1,8 +1,13 @@
+import 'server-only';
 import { cookies } from 'next/headers';
 import { verifySessionToken } from '@/lib/jwt';
 
+export const SESSION_COOKIE = 'epuc_session';
+
+export function isAdmin(): Promise<boolean> {
+  return verifySessionToken(cookies().get(SESSION_COOKIE)?.value);
+}
+
 export async function requireAdmin(): Promise<void> {
-  const token = cookies().get('epuc_session')?.value;
-  const isValid = await verifySessionToken(token);
-  if (!isValid) throw new Error('Unauthorized');
+  if (!(await isAdmin())) throw new Error('Unauthorized');
 }

@@ -2,24 +2,13 @@ import type { Config } from 'tailwindcss';
 
 const config: Config = {
   darkMode: ['class'],
-  content: [
-    './pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './components/**/*.{js,ts,jsx,tsx,mdx}',
-    './app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./components/**/*.{ts,tsx}', './app/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      screens: { nav: '1120px' },
       fontFamily: {
-        sans:    ['Inter', 'system-ui', 'sans-serif'],
-        heading: ['Playfair Display', 'Georgia', 'serif'],
-        display: ['Playfair Display', 'Georgia', 'serif'],
-        accent:  ['Lora', 'Georgia', 'serif'],
-        inter:   ['Inter', 'system-ui', 'sans-serif'],
-      },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic':
-          'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+        sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        heading: ['var(--font-heading)', 'Georgia', 'serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -27,64 +16,52 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       colors: {
-        background: 'var(--color-background)',
-        foreground: 'var(--color-text-primary)',
-        card: {
-          DEFAULT: 'var(--color-surface)',
-          foreground: 'var(--color-text-primary)',
+        brand: {
+          DEFAULT: 'var(--violet)',
+          deep: 'var(--violet-deep)',
+          soft: 'var(--violet-soft)',
         },
-        popover: {
-          DEFAULT: 'var(--color-surface-elevated)',
-          foreground: 'var(--color-text-primary)',
+        ink: {
+          DEFAULT: 'var(--ink)',
+          soft: 'var(--ink-soft)',
         },
-        primary: {
-          DEFAULT: 'var(--color-primary)',
-          foreground: 'var(--color-text-inverse)',
+        paper: 'var(--paper)',
+        line: 'var(--line)',
+        gold: {
+          DEFAULT: 'var(--gold)',
+          ink: 'var(--gold-ink)',
         },
-        secondary: {
-          DEFAULT: 'var(--color-secondary)',
-          foreground: 'var(--color-text-inverse)',
-        },
-        muted: {
-          DEFAULT: 'var(--color-background)',
-          foreground: 'var(--color-text-muted)',
-        },
-        accent: {
-          DEFAULT: 'var(--color-secondary)',
-          foreground: 'var(--color-text-inverse)',
-        },
-        destructive: {
-          DEFAULT: 'var(--color-error)',
-          foreground: 'var(--color-text-inverse)',
-        },
-        border: 'var(--color-border)',
-        input: 'var(--color-border)',
-        ring: 'var(--color-primary)',
-        // Keeping chart colors as placeholders or removing if not used
+        danger: 'var(--danger)',
+
+        // Noms attendus par les composants de components/ui
+        background: 'var(--white)',
+        foreground: 'var(--ink)',
+        card: { DEFAULT: 'var(--white)', foreground: 'var(--ink)' },
+        popover: { DEFAULT: 'var(--white)', foreground: 'var(--ink)' },
+        primary: { DEFAULT: 'var(--violet)', foreground: 'var(--white)' },
+        secondary: { DEFAULT: 'var(--violet-soft)', foreground: 'var(--violet-deep)' },
+        muted: { DEFAULT: 'var(--paper)', foreground: 'var(--ink-soft)' },
+        accent: { DEFAULT: 'var(--violet-soft)', foreground: 'var(--violet-deep)' },
+        destructive: { DEFAULT: 'var(--danger)', foreground: 'var(--white)' },
+        border: 'var(--line)',
+        input: 'var(--line)',
+        ring: 'var(--violet)',
         chart: {
-          '1': 'hsl(var(--chart-1))',
-          '2': 'hsl(var(--chart-2))',
-          '3': 'hsl(var(--chart-3))',
-          '4': 'hsl(var(--chart-4))',
-          '5': 'hsl(var(--chart-5))',
+          '1': 'var(--violet)',
+          '2': 'var(--gold)',
+          '3': 'var(--violet-deep)',
+          '4': 'var(--ink-soft)',
+          '5': 'var(--ink)',
         },
       },
       keyframes: {
         'accordion-down': {
-          from: {
-            height: '0',
-          },
-          to: {
-            height: 'var(--radix-accordion-content-height)',
-          },
+          from: { height: '0' },
+          to: { height: 'var(--radix-accordion-content-height)' },
         },
         'accordion-up': {
-          from: {
-            height: 'var(--radix-accordion-content-height)',
-          },
-          to: {
-            height: '0',
-          },
+          from: { height: 'var(--radix-accordion-content-height)' },
+          to: { height: '0' },
         },
       },
       animation: {

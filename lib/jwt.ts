@@ -1,4 +1,4 @@
-import { jwtVerify } from 'jose';
+import { jwtVerify } from 'jose/jwt/verify';
 
 export function getJwtSecretKey(): Uint8Array {
   const secret = process.env.JWT_SECRET || process.env.SESSION_SECRET;

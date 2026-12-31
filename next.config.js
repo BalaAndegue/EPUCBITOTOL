@@ -1,48 +1,30 @@
-/** @type {import('next').NextConfig} */
 const createNextIntlPlugin = require('next-intl/plugin');
 
 const withNextIntl = createNextIntlPlugin('./i18n.ts');
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || '';
+const securityHeaders = [
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  poweredByHeader: false,
+  // Les photos sont déjà préparées en deux tailles : le service d'images de Next.js ne sert pas.
+  images: { unoptimized: true },
   experimental: {
     serverActions: true,
-  },
-  images: {
-    unoptimized: true,
-    domains: ['images.pexels.com', 'i.pinimg.com', 'customworld.onrender.com', 'images.unsplash.com'],
+    // Une photo réduite (2 Mo au plus) pèse un tiers de plus une fois encodée en base64.
+    serverActionsBodySizeLimit: '3mb',
   },
   async headers() {
-    const corsOrigin = siteUrl || '';
-    const apiHeaders = [
-      { key: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' },
-      { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
-    ];
-    if (corsOrigin) {
-      apiHeaders.unshift({ key: 'Access-Control-Allow-Origin', value: corsOrigin });
-    }
-
-    const securityHeaders = [
-      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-      { key: 'X-Content-Type-Options', value: 'nosniff' },
-      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-    ];
-
     return [
-      {
-        source: '/api/:path*',
-        headers: apiHeaders,
-      },
-      {
-        source: '/:path*',
-        headers: securityHeaders,
-      },
+      { source: '/:path*', headers: securityHeaders },
+      // Le navigateur doit toujours vérifier s'il existe un service worker plus récent.
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      { source: '/site/photos/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
     ];
   },
 };

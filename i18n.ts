@@ -1,14 +1,12 @@
 import { getRequestConfig } from 'next-intl/server';
-
-const locales = ['fr', 'en'];
+import { defaultLocale, isLocale } from './lib/locales';
 
 export default getRequestConfig(async ({ requestLocale }) => {
-    let locale = await requestLocale;
-    if (!locale || !locales.includes(locale)) {
-        locale = 'fr';
-    }
-    return {
-        locale,
-        messages: (await import(`./messages/${locale}.json`)).default
-    };
+  const requested = await requestLocale;
+  const locale = isLocale(requested) ? requested : defaultLocale;
+  return {
+    locale,
+    timeZone: 'Africa/Douala',
+    messages: (await import(`./messages/${locale}.json`)).default,
+  };
 });

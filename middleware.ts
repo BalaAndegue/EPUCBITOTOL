@@ -1,40 +1,33 @@
 import createMiddleware from 'next-intl/middleware';
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { verifySessionToken } from '@/lib/jwt';
+import { defaultLocale, locales } from '@/lib/locales';
 
-const intlMiddleware = createMiddleware({
-    locales: ['fr', 'en'],
-    defaultLocale: 'fr',
-    localeDetection: false,
-});
+const intlMiddleware = createMiddleware({ locales, defaultLocale, localeDetection: false });
 
 export async function middleware(request: NextRequest) {
-    const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const admin = /^\/(fr|en)\/admin(\/.*)?$/.exec(pathname);
 
-    if (pathname.includes('/admin') && !pathname.includes('/admin/login')) {
-        const sessionCookie = request.cookies.get('epuc_session')?.value;
-        const locale = pathname.split('/')[1] || 'fr';
-        const loginUrl = new URL(`/${locale}/admin/login`, request.url);
-        loginUrl.searchParams.set('redirect', pathname);
+  if (admin) {
+    const [, locale, rest = ''] = admin;
 
-        if (!sessionCookie) {
-            return NextResponse.redirect(loginUrl);
-        }
+    // L'administration n'existe qu'en français.
+    if (locale !== 'fr') return NextResponse.redirect(new URL(`/fr/admin${rest}${search}`, request.url));
 
-        const valid = await verifySessionToken(sessionCookie);
-        if (!valid) {
-            const response = NextResponse.redirect(loginUrl);
-            response.cookies.delete('epuc_session');
-            return response;
-        }
+    if (rest !== '/login' && !(await verifySessionToken(request.cookies.get('epuc_session')?.value))) {
+      const login = new URL('/fr/admin/login', request.url);
+      if (rest) login.searchParams.set('redirect', pathname);
+      const response = NextResponse.redirect(login);
+      response.cookies.delete('epuc_session');
+      return response;
     }
+  }
 
-    return intlMiddleware(request);
+  return intlMiddleware(request);
 }
 
 export const config = {
-    matcher: [
-        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|robots.txt|site/|documents/|icons/|uploads/|.*\\.(?:jpg|jpeg|png|ico|svg|webp|gif|woff2?|docx|json|txt|webmanifest)).*)',
-    ],
+  // Tout sauf les API, les fichiers internes et les adresses avec extension (sw.js, sitemap.xml, images…).
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
 };

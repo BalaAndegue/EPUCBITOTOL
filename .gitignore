@@ -32,8 +32,9 @@ yarn-error.log*
 prisma/dev.db
 prisma/*.db
 
-# WhatsApp media imports
-WhatsApp*/
+# Photos et conversations exportées de WhatsApp : privées, à ne jamais publier
+/WhatsApp*
+/UPCI*
 
 # vercel
 .vercel

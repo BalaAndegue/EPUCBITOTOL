@@ -1,855 +1,266 @@
-/* ================================================================
-   ÉPUC NKOABANG — Design System 2026
-   Inspired by Elevation · Hillsong · Bethel · Life.Church
-   Adapted for African Pentecostal excellence — Cameroon
-================================================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ================================================================
-   CSS CUSTOM PROPERTIES
-================================================================ */
 @layer base {
   :root {
-    /* ============================================================
-       ÉPUC 2026 — Palette Sacrée Africaine
-       Foi · Sainteté · Unicité · Gloire Divine
-    ============================================================ */
+    --white: #ffffff;
+    --paper: #faf8fc;
+    --violet: #5a2390;
+    --violet-deep: #33115a;
+    --violet-soft: #f0e9f8;
+    --line: #ded5e9;
+    --map-land: #d5c4e8;
+    --ink: #16111c;
+    --ink-soft: #574e61;
 
-    /* Profondeurs — Nuit Sacrée */
-    --ink:             #08090E;   /* Le plus sombre — fond héro absolu */
-    --navy:            #0D1728;   /* Section sombre principale */
-    --navy-mid:        #11203A;   /* Section sombre secondaire */
+    /* L'or du logo : filets et repères seulement. Pour du texte sur blanc, --gold-ink. */
+    --gold: #c8973f;
+    --gold-ink: #7d5a12;
 
-    /* Vert Forêt — Cameroun · Vie · Esprit-Saint */
-    --forest:          #0C3B2E;   /* Vert profond du drapeau camerounais */
-    --forest-mid:      #155C47;   /* Vert intermédiaire */
-    --forest-light:    #22C55E;   /* Vert vif pour accents */
-
-    /* Or Divin — Gloire de Dieu */
-    --gold:            #D4A843;   /* Or africain chaud — accent principal */
-    --gold-bright:     #F0C440;   /* Or vif — survol & highlights */
-    --gold-pale:       #FFF8E1;   /* Or très pâle — fond teinté doux */
-    --gold-bg:         #FFFBF0;   /* Or crème — sections lumineuses chaudes */
-
-    /* Crème Ivoire — Sections lumineuses */
-    --cream:           #FDFBF7;   /* Ivoire chaud — fond principal clair */
-    --cream-deep:      #F7F3EC;   /* Ivoire profond — alternance de sections */
-
-    /* Blancs */
-    --white:           #FFFFFF;
-
-    /* Textes — contraste WCAG AA+ garanti */
-    --text:            #0F1117;   /* Quasi-noir — 19:1 sur crème */
-    --text-mid:        #1F2937;   /* Gris foncé — 13:1 sur crème */
-    --text-soft:       #4B5563;   /* Gris moyen — 7:1 sur crème (WCAG AA) */
-    --text-inv:        #FFFFFF;   /* Texte sur fond sombre */
-
-    /* Bordures */
-    --border:          #E5DDD0;   /* Bordure principale */
-    --border-soft:     #EDE8DE;   /* Bordure subtile */
-
-    /* Ombres */
-    --shadow-xs:       0 1px 3px rgb(0 0 0 / .04), 0 1px 2px rgb(0 0 0 / .03);
-    --shadow-sm:       0 2px 8px rgb(0 0 0 / .05), 0 1px 3px rgb(0 0 0 / .04);
-    --shadow-md:       0 4px 16px rgb(0 0 0 / .07), 0 2px 6px rgb(0 0 0 / .05);
-    --shadow-lg:       0 10px 30px rgb(0 0 0 / .08), 0 4px 10px rgb(0 0 0 / .05);
-    --shadow-xl:       0 20px 50px rgb(0 0 0 / .10), 0 8px 20px rgb(0 0 0 / .06);
-    --shadow-gold:     0 4px 24px rgba(212, 168, 67, .28);
-    --shadow-gold-lg:  0 8px 40px rgba(212, 168, 67, .36);
-    --shadow-forest:   0 4px 20px rgba(12, 59, 46, .30);
-
-    /* Polices — Elevation · Life.Church · Bethel inspired */
-    --font-body:       'Inter', system-ui, sans-serif;
-    --font-heading:    'Playfair Display', Georgia, serif;
-    --font-display:    'Playfair Display', Georgia, serif;
-    --font-accent:     'Lora', Georgia, serif;
-
-    /* ============================================================
-       RÉTROCOMPATIBILITÉ — anciens noms church-* toujours mappés
-       (Les composants existants continuent de fonctionner)
-    ============================================================ */
-
-    /* Nuit Sacrée */
-    --church-dark:          var(--ink);
-    --church-navy:          var(--navy);
-    --church-navy-mid:      var(--navy-mid);
-
-    /* Or Divin */
-    --church-gold:          var(--gold);
-    --church-gold-light:    var(--gold-bright);
-    --church-gold-pale:     var(--gold-pale);
-    --church-gold-bg:       var(--gold-bg);
-
-    /* Vert Espérance */
-    --church-green:         var(--forest);
-    --church-green-mid:     var(--forest-mid);
-    --church-green-light:   var(--forest-light);
-    --church-green-soft:    #DCFCE7;
-    --church-green-bg:      #F0FDF4;
-
-    /* Rouge Sang */
-    --church-red:           #7F1D1D;
-    --church-red-mid:       #B91C1C;
-    --church-red-light:     #EF4444;
-    --church-red-soft:      #FEE2E2;
-    --church-red-bg:        #FFF1F2;
-
-    /* Violet Royal */
-    --church-purple:        #4C1D95;
-    --church-purple-mid:    #5B21B6;
-    --church-purple-soft:   #EDE9FE;
-
-    /* Bleu Royal */
-    --church-blue:          #1E3A8A;
-    --church-blue-mid:      #1D4ED8;
-    --church-blue-soft:     #EFF6FF;
-
-    /* Crème */
-    --church-cream:         var(--cream);
-    --church-cream-deep:    var(--cream-deep);
-    --church-white:         var(--white);
-
-    /* Textes */
-    --church-text:          var(--text);
-    --church-text-mid:      var(--text-mid);
-    --church-text-soft:     var(--text-soft);
-    --church-text-inv:      var(--text-inv);
-
-    /* Bordures */
-    --church-border:        var(--border);
-    --church-border-soft:   var(--border-soft);
-
-    /* ============================================================
-       MAPPING TAILWIND / SHADCN
-    ============================================================ */
-    --color-primary:           var(--navy);
-    --color-primary-hover:     var(--navy-mid);
-    --color-secondary:         var(--gold);
-    --color-secondary-hover:   var(--gold-bright);
-    --color-background:        var(--cream);
-    --color-surface:           var(--white);
-    --color-border:            var(--border);
-    --color-border-light:      var(--border-soft);
-    --color-text-primary:      var(--text);
-    --color-text-secondary:    var(--text-mid);
-    --color-text-muted:        var(--text-soft);
-
-    /* Couleurs hiérarchie contenu */
-    --color-course:            #1D4ED8;
-    --color-course-bg:         #EFF6FF;
-    --color-section:           #5B21B6;
-    --color-section-bg:        #EDE9FE;
-    --color-chapter:           #059669;
-    --color-chapter-bg:        #ECFDF5;
-    --color-paragraph:         #D97706;
-    --color-paragraph-bg:      #FFFBEB;
-    --color-notion:            #DC2626;
-    --color-notion-bg:         #FEF2F2;
-    --color-exercise:          #7C3AED;
-    --color-exercise-bg:       #F5F3FF;
-
-    /* ============================================================
-       SHADCN — Variables HSL
-    ============================================================ */
-    --background:              48 43% 98%;        /* --cream */
-    --foreground:              220 28% 7%;         /* --text */
-    --primary:                 217 57% 11%;        /* --navy */
-    --primary-foreground:      0 0% 100%;
-    --secondary:               38 61% 56%;         /* --gold */
-    --secondary-foreground:    220 28% 7%;
-    --muted:                   40 20% 95%;
-    --muted-foreground:        220 10% 36%;
-    --accent:                  157 60% 14%;        /* --forest */
-    --accent-foreground:       0 0% 100%;
-    --card:                    0 0% 100%;
-    --card-foreground:         220 28% 7%;
-    --popover:                 0 0% 100%;
-    --popover-foreground:      220 28% 7%;
-    --destructive:             0 72% 51%;
-    --destructive-foreground:  0 0% 100%;
-    --border:                  34 28% 86%;
-    --input:                   34 28% 86%;
-    --ring:                    38 61% 56%;         /* gold ring on focus */
-    --radius:                  0.75rem;
-
-    /* Hauteur header fixe (Header.tsx = 72px) */
-    --site-header:             4.5rem;
-    --fab-stack:               5.5rem;
+    --danger: #a11d33;
+    --radius: 0.375rem;
   }
-}
-
-/* ================================================================
-   BASE STYLES
-================================================================ */
-@layer base {
 
   * {
-    @apply border-[var(--border)];
+    border-color: var(--line);
   }
 
   html {
     scroll-behavior: smooth;
-    font-size: 16px;
-    overflow-x: hidden;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--cream);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 1rem;
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 1.0625rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    min-width: 0;
-    overflow-x: hidden;
-  }
-
-  .site-main {
-    width: 100%;
-    max-width: 100vw;
     overflow-x: clip;
-    padding-top: var(--site-header);
   }
 
-  /* Typographic helpers */
-  .font-heading  { font-family: var(--font-heading); }
-  .font-display  { font-family: var(--font-display); }
-  .font-body     { font-family: var(--font-body); }
-  .font-inter    { font-family: var(--font-body); }   /* compat alias */
-
-  /* Headings default to display font */
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading), Georgia, serif;
+    font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.01em;
-    color: var(--text);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
-  /* ---- Focus visible — accessibility ---- */
+  h1 {
+    font-size: clamp(1.875rem, 1.35rem + 2.2vw, 2.875rem);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.0625rem);
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+
   :focus-visible {
-    outline: 3px solid var(--gold);
+    outline: 3px solid var(--violet);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--gold);
+  }
+
+  ::selection {
+    background: var(--violet);
+    color: var(--white);
   }
 }
 
-/* ================================================================
-   COMPONENTS
-================================================================ */
 @layer components {
-
-  /* ----------------------------------------------------------------
-     CARTES
-  ---------------------------------------------------------------- */
-
-  /* Carte standard sur fond clair */
-  .card-soft {
-    background: var(--white);
-    border: 1px solid var(--border-soft);
-    border-radius: 1rem;
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease;
-  }
-  .card-soft:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-    border-color: var(--border);
+  .container-page {
+    @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8;
   }
 
-  /* Alias interactif */
-  .card-hover {
-    @apply transition-all duration-300;
-    background: var(--white);
-    border: 1px solid var(--border-soft);
-    border-radius: 1rem;
-    box-shadow: var(--shadow-sm);
-  }
-  .card-hover:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-3px);
+  .section {
+    @apply py-14 sm:py-20;
   }
 
-  /* Carte glass — sur fond sombre */
-  .card-glass {
-    background: rgba(255, 255, 255, .08);
-    border: 1px solid rgba(255, 255, 255, .14);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-radius: 1rem;
-    transition: background .25s ease;
-    color: rgba(255, 255, 255, .92);
-  }
-  .card-glass:hover {
-    background: rgba(255, 255, 255, .13);
+  .text-display {
+    font-size: clamp(2.25rem, 1.35rem + 3.7vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
   }
 
-  /* Carte glass or — sur fond sombre, accent doré */
-  .card-glass-gold {
-    background: rgba(212, 168, 67, .10);
-    border: 1px solid rgba(212, 168, 67, .28);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 1rem;
-    color: rgba(255, 255, 255, .92);
-    transition: background .25s ease, border-color .25s ease;
-  }
-  .card-glass-gold:hover {
-    background: rgba(212, 168, 67, .16);
-    border-color: rgba(212, 168, 67, .40);
+  /* Reprend la forme des fenêtres du temple de Nkoabang. */
+  .arch {
+    overflow: hidden;
+    border-radius: 999px 999px 0 0;
+    background: var(--violet-soft);
   }
 
-  /* Carte forêt-vert (Cameroun / Esprit) */
-  .card-green {
-    background: #F0FDF4;
-    border: 1px solid rgba(12, 59, 46, .18);
-    border-radius: 1rem;
-    transition: box-shadow .25s ease;
-  }
-  .card-green:hover {
-    box-shadow: 0 4px 16px rgba(12, 59, 46, .12);
+  .arch > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  /* Carte rouge urgence */
-  .card-red {
-    background: #FFF1F2;
-    border: 1px solid rgba(185, 28, 28, .18);
-    border-radius: 1rem;
+  .arch-gold {
+    box-shadow: 0 0 0 5px var(--white), 0 0 0 7px var(--gold);
   }
 
-  /* ----------------------------------------------------------------
-     BOUTONS
-  ---------------------------------------------------------------- */
+  .btn {
+    @apply inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-center font-semibold transition-colors;
+  }
 
-  /* Bouton principal — navy profond */
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  .btn-sm {
+    @apply min-h-[2.75rem] px-4 py-1.5 text-base;
+  }
+
   .btn-primary {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 text-white inline-flex items-center justify-center gap-2;
-    font-family: var(--font-body);
-    background: var(--navy);
-    box-shadow: 0 4px 14px rgba(13, 23, 40, .35);
-  }
-  .btn-primary:hover {
-    background: var(--navy-mid);
-    box-shadow: 0 6px 20px rgba(13, 23, 40, .45);
-    transform: translateY(-1px);
+    background: var(--violet);
+    color: var(--white);
   }
 
-  /* Bouton or — glorieux, CTA principal */
-  .btn-gold {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 inline-flex items-center justify-center gap-2;
-    font-family: var(--font-body);
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
-    color: var(--ink);
-    box-shadow: var(--shadow-gold);
-  }
-  .btn-gold:hover {
-    filter: brightness(1.08);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-gold-lg);
+  .btn-primary:hover:not(:disabled) {
+    background: var(--violet-deep);
   }
 
-  /* Bouton outline — bordure couleur primaire */
   .btn-outline {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 inline-flex items-center justify-center gap-2;
-    font-family: var(--font-body);
-    border: 1.5px solid var(--navy);
-    color: var(--navy);
+    border: 1.5px solid var(--violet);
+    color: var(--violet);
     background: transparent;
   }
-  .btn-outline:hover {
-    background: var(--navy);
+
+  .btn-outline:hover:not(:disabled) {
+    background: var(--violet-soft);
+  }
+
+  .btn-light {
+    background: var(--white);
+    color: var(--violet-deep);
+  }
+
+  .btn-light:hover:not(:disabled) {
+    background: var(--violet-soft);
+  }
+
+  .btn-danger {
+    border: 1.5px solid var(--danger);
+    color: var(--danger);
+    background: transparent;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--danger);
     color: var(--white);
   }
 
-  /* Bouton outline blanc — sur fond sombre */
-  .btn-outline-white {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 inline-flex items-center justify-center gap-2;
-    font-family: var(--font-body);
-    border: 1.5px solid rgba(255, 255, 255, .42);
-    color: var(--white);
-    background: rgba(255, 255, 255, .06);
-    backdrop-filter: blur(8px);
-  }
-  .btn-outline-white:hover {
-    background: rgba(255, 255, 255, .14);
-    border-color: rgba(255, 255, 255, .68);
+  .link {
+    color: var(--violet);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
   }
 
-  /* Bouton secondaire — or solide */
-  .btn-secondary {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 inline-flex items-center justify-center gap-2;
-    font-family: var(--font-body);
-    background: var(--gold);
-    color: var(--ink);
-  }
-  .btn-secondary:hover {
-    background: var(--gold-bright);
-    transform: translateY(-1px);
+  .link:hover {
+    color: var(--violet-deep);
+    text-decoration-thickness: 2.5px;
   }
 
-  /* Bouton vert forêt — Cameroun / vie */
-  .btn-green {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 text-white inline-flex items-center justify-center gap-2;
-    font-family: var(--font-body);
-    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
-    box-shadow: var(--shadow-forest);
-  }
-  .btn-green:hover {
-    background: linear-gradient(135deg, var(--forest-mid) 0%, var(--forest-light) 100%);
-    transform: translateY(-1px);
+  .label {
+    @apply mb-1.5 block font-semibold;
   }
 
-  /* Bouton drapeau camerounais — événements patriotiques */
-  .btn-cameroon {
-    @apply px-7 py-3.5 rounded-xl font-semibold text-white inline-flex items-center gap-2 transition-all duration-300;
-    font-family: var(--font-body);
-    background: linear-gradient(135deg, #007A5E 0%, #CE1126 50%, #FCD116 100%);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, .20);
-  }
-  .btn-cameroon:hover {
-    filter: brightness(1.07);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
+  .field {
+    @apply block w-full rounded-lg border bg-white px-3.5 py-2.5 text-ink;
+    border-color: #9a8dab;
   }
 
-  /* ----------------------------------------------------------------
-     BADGES
-  ---------------------------------------------------------------- */
-
-  /* Badge or — évangile, gloire */
-  .badge-gold {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide;
-    font-family: var(--font-body);
-    background: rgba(212, 168, 67, .12);
-    color: #8B6415;   /* plus foncé que --gold pour WCAG AA sur fond clair */
-    border: 1px solid rgba(139, 100, 21, .35);
+  .field::placeholder {
+    color: #766c81;
   }
 
-  /* Badge vert — vie, croissance, espérance */
-  .badge-green {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
-    font-family: var(--font-body);
-    background: #DCFCE7;
-    color: var(--forest);
-    border: 1px solid rgba(12, 59, 46, .22);
+  .field:focus {
+    outline: 3px solid var(--violet);
+    outline-offset: 0;
+    border-color: var(--violet);
   }
 
-  /* Badge bleu — foi, profondeur */
-  .badge-blue {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide;
-    font-family: var(--font-body);
-    background: rgba(30, 58, 138, .08);
-    color: #1A3578;   /* légèrement plus foncé pour meilleur contraste */
-    border: 1px solid rgba(30, 58, 138, .20);
+  .field-hint {
+    @apply mt-1.5 text-[0.9375rem] text-ink-soft;
   }
 
-  /* Badge blanc — sur fond sombre */
-  .badge-white {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide;
-    font-family: var(--font-body);
-    background: rgba(255, 255, 255, .12);
-    color: rgba(255, 255, 255, .92);
-    border: 1px solid rgba(255, 255, 255, .22);
-  }
-
-  /* Badge rouge — urgence, sacrifice */
-  .badge-red {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
-    font-family: var(--font-body);
-    background: #FEE2E2;
-    color: #B91C1C;
-    border: 1px solid rgba(185, 28, 28, .20);
-  }
-
-  /* Alias rétrocompat */
-  .badge-primary { @apply badge-blue; }
-
-  /* ---- Pill annonces — compact, or sur sombre ---- */
-  .announcement-pill {
-    @apply inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold leading-none;
-    font-family: var(--font-body);
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
-    color: var(--ink);
-    box-shadow: 0 2px 8px rgba(212, 168, 67, .40);
-    min-width: 1.25rem;
-  }
-
-  /* ----------------------------------------------------------------
-     VERSET / CITATION
-  ---------------------------------------------------------------- */
-
-  .verse-card {
+  .verse {
     border-left: 3px solid var(--gold);
-    background: linear-gradient(135deg, rgba(212, 168, 67, .07) 0%, rgba(212, 168, 67, .03) 100%);
-    @apply p-5 rounded-r-xl;
+    padding-left: 1.25rem;
   }
+
+  .verse blockquote,
   .verse-text {
-    font-family: var(--font-display);
-    @apply italic text-lg leading-relaxed;
-    color: var(--text-mid);
+    font-family: var(--font-heading), Georgia, serif;
+    font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
-  /* ----------------------------------------------------------------
-     SÉPARATEUR OR
-  ---------------------------------------------------------------- */
-
-  .divider-gold {
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--gold) 35%,
-      var(--gold-bright) 65%,
-      transparent 100%
-    );
-    @apply my-6 mx-auto w-24;
-    border: none;
+  .tag {
+    @apply inline-block rounded-sm px-2 py-0.5 text-[0.9375rem] font-semibold leading-snug;
   }
 
-  /* ----------------------------------------------------------------
-     SECTIONS — fonds
-  ---------------------------------------------------------------- */
-
-  /* Fond sombre profond (héro, closing CTA) */
-  .section-dark {
-    background: linear-gradient(160deg, var(--ink) 0%, var(--navy) 100%);
-    color: rgba(255, 255, 255, .87);
+  .tag-urgent {
+    background: var(--ink);
+    color: var(--white);
+    box-shadow: inset 4px 0 0 var(--gold);
+    padding-left: 0.875rem;
   }
 
-  /* Fond navy (sections intermédiaires sombres) */
-  .section-navy {
-    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
-    color: rgba(255, 255, 255, .87);
+  .tag-soft {
+    background: var(--violet-soft);
+    color: var(--violet-deep);
   }
 
-  /* Fond forêt vert */
-  .section-green {
-    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
-    color: rgba(255, 255, 255, .90);
+  .prose-page {
+    @apply max-w-[68ch];
   }
 
-  /* Fond vert doux */
-  .section-green-soft {
-    background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
-    color: var(--text);
+  .prose-page h2 {
+    @apply mb-3 mt-10 text-[1.375rem];
   }
 
-  /* Fond crème ivoire */
-  .section-cream {
-    background: var(--cream);
-    color: var(--text);
+  .prose-page p + p,
+  .prose-page ul {
+    @apply mt-4;
   }
 
-  /* Fond crème dégradé */
-  .section-warm {
-    background: linear-gradient(180deg, var(--cream) 0%, var(--cream-deep) 100%);
-    color: var(--text);
-  }
-
-  /* Fond or doux */
-  .section-gold-soft {
-    background: linear-gradient(135deg, var(--gold-bg) 0%, var(--gold-pale) 100%);
-    color: var(--text);
-  }
-
-  /* Fond rouge doux */
-  .section-red-soft {
-    background: linear-gradient(135deg, #FFF1F2 0%, #FEE2E2 100%);
-    color: var(--text);
-  }
-
-  /* Fond violet doux */
-  .section-purple-soft {
-    background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
-    color: var(--text);
-  }
-
-  /* Classe utilitaire pour sections sombres génériques */
-  .dark-bg {
-    background: var(--navy);
-    color: rgba(255, 255, 255, .87);
-  }
-
-  /* ----------------------------------------------------------------
-     OVERLAYS HERO
-  ---------------------------------------------------------------- */
-
-  .hero-gradient-overlay {
-    background: linear-gradient(
-      160deg,
-      rgba(8, 9, 14, .80) 0%,
-      rgba(13, 23, 40, .66) 45%,
-      rgba(12, 59, 46, .32) 100%
-    );
-  }
-
-  .overlay-dark    { @apply absolute inset-0; background: rgba(0, 0, 0, .55); }
-  .overlay-darker  { @apply absolute inset-0; background: rgba(0, 0, 0, .70); }
-  .overlay-navy    { @apply absolute inset-0; background: rgba(8, 9, 14, .65); }
-
-  /* ----------------------------------------------------------------
-     TEXTE — couleurs et dégradés
-  ---------------------------------------------------------------- */
-
-  .text-gold        { color: var(--gold); }
-  .text-gold-light  { color: var(--gold-bright); }
-  .text-church-green { color: var(--forest); }
-  .text-church-red   { color: #B91C1C; }
-
-  /* Dégradé or — titres glorieux */
-  .text-gradient-gold {
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Dégradé divin — titres héro premium */
-  .text-gradient-divine {
-    background: linear-gradient(135deg, #D4A843 0%, #F0C440 50%, #FBBF24 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Dégradé vert forêt */
-  .text-gradient-green {
-    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-light) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Dégradé bleu foi */
-  .text-gradient-blue {
-    background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* ----------------------------------------------------------------
-     IMAGES
-  ---------------------------------------------------------------- */
-
-  /* Image couvrant son conteneur (relatif) */
-  .img-cover {
-    @apply w-full h-full object-cover;
-  }
-
-  /* Image en absolu couvrant la section (parent doit être relative) */
-  .img-section {
-    @apply absolute inset-0 w-full h-full object-cover;
-  }
-
-  /* Bandeau hero interne (pages intérieures) */
-  .hero-band {
-    @apply relative overflow-hidden h-44 sm:h-56 md:h-64 lg:h-72;
-  }
-
-  .hero-band-inner {
-    @apply absolute bottom-0 left-0 right-0 px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8 max-w-5xl mx-auto w-full min-w-0;
-  }
-
-  .container-page {
-    @apply max-w-7xl mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-8;
-  }
-
-  .text-hero {
-    font-size: clamp(1.75rem, 5vw + 0.65rem, 3.75rem);
-    line-height: 1.05;
-    word-break: break-word;
-  }
-
-  .text-page-title {
-    font-size: clamp(1.625rem, 3.2vw + 0.55rem, 3rem);
-    line-height: 1.12;
-    word-break: break-word;
-  }
-
-  .text-section-title {
-    font-size: clamp(1.25rem, 1.6vw + 0.85rem, 2.25rem);
-    line-height: 1.18;
-    word-break: break-word;
-  }
-
-  .hero-home {
-    min-height: min(calc(100dvh - var(--site-header)), 900px);
-    height: calc(100dvh - var(--site-header));
-    max-height: 900px;
-  }
-
-  .admin-table-wrap {
-    @apply overflow-x-auto -mx-4 sm:mx-0;
-  }
-
-  .admin-table-wrap > .admin-table-grid {
-    min-width: 640px;
+  .prose-page ul {
+    @apply list-disc space-y-1.5 pl-5;
   }
 }
 
-/* ================================================================
-   KEYFRAME ANIMATIONS
-================================================================ */
+dialog::backdrop {
+  background: rgb(22 17 28 / 0.6);
+}
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-10px); }
-}
-
-@keyframes glow-pulse {
-  0%, 100% {
-    box-shadow: 0 0 8px rgba(212, 168, 67, .30);
-  }
-  50% {
-    box-shadow: 0 0 28px rgba(212, 168, 67, .65), 0 0 60px rgba(212, 168, 67, .20);
-  }
-}
-
-@keyframes blob {
-  0%   { transform: translate(0px, 0px) scale(1); }
-  33%  { transform: translate(30px, -50px) scale(1.1); }
-  66%  { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-
-@keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.60; }
-}
-
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position:  200% center; }
-}
-
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  20%       { transform: rotate(-15deg); }
-  40%       { transform: rotate(15deg); }
-  60%       { transform: rotate(-10deg); }
-  80%       { transform: rotate(8deg); }
-}
-
-@keyframes ring-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(212,168,67,.70); }
-  70%  { box-shadow: 0 0 0 12px rgba(212,168,67,.0); }
-  100% { box-shadow: 0 0 0 0 rgba(212,168,67,.0); }
-}
-
-@keyframes slide-in-right {
-  from { transform: translateX(100%); opacity: 0; }
-  to   { transform: translateX(0);    opacity: 1; }
-}
-
-@keyframes slide-in-bottom {
-  from { transform: translateY(24px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
-}
-
-/* ================================================================
-   ANIMATION UTILITY CLASSES
-================================================================ */
-
-.animate-fade-in        { animation: fade-in        0.7s ease-out both; }
-.animate-slide-up       { animation: slide-up       0.8s ease-out both; }
-.animate-scale-in       { animation: scale-in       0.6s ease-out both; }
-.animate-float          { animation: float          3.5s ease-in-out infinite; }
-.animate-glow-pulse     { animation: glow-pulse     2.8s ease-in-out infinite; }
-.animate-blob           { animation: blob           7s infinite; }
-.animate-pulse-soft     { animation: pulse-soft     2.5s ease-in-out infinite; }
-.animate-wiggle         { animation: wiggle         0.5s ease-in-out; }
-.animate-ring-pulse     { animation: ring-pulse     1.5s ease-in-out infinite; }
-.animate-slide-in-right { animation: slide-in-right 0.4s cubic-bezier(.16,1,.3,1) both; }
-.animate-slide-in-bottom{ animation: slide-in-bottom 0.4s cubic-bezier(.16,1,.3,1) both; }
-
-/* Staggered delays — utiles pour listes de cartes */
-.animate-delay-100  { animation-delay: 100ms; }
-.animate-delay-200  { animation-delay: 200ms; }
-.animate-delay-300  { animation-delay: 300ms; }
-.animate-delay-400  { animation-delay: 400ms; }
-.animate-delay-500  { animation-delay: 500ms; }
-
-/* ================================================================
-   SCROLLBAR CUSTOM
-================================================================ */
-
-::-webkit-scrollbar        { width: 6px; }
-::-webkit-scrollbar-track  { background: var(--cream-deep); }
-::-webkit-scrollbar-thumb  { background: var(--gold); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--gold-bright); }
-
-/* ================================================================
-   LEAFLET — dark theme overrides for church map popups
-================================================================ */
-.church-popup .leaflet-popup-content-wrapper {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-  border-radius: 0;
-}
-.church-popup .leaflet-popup-content {
-  margin: 0;
-}
-.church-popup .leaflet-popup-tip-container {
-  display: none;
-}
-.leaflet-container {
-  font-family: 'Inter', system-ui, sans-serif;
-}
-.leaflet-control-zoom a {
-  background: #0D1728 !important;
-  color: rgba(212,168,67,0.9) !important;
-  border-color: rgba(212,168,67,0.25) !important;
-}
-.leaflet-control-zoom a:hover {
-  background: #162240 !important;
-  color: #D4A843 !important;
-}
-.leaflet-control-attribution {
-  background: rgba(0,0,0,0.55) !important;
-  color: rgba(255,255,255,0.35) !important;
-  font-size: 9px !important;
-}
-.leaflet-control-attribution a {
-  color: rgba(255,255,255,0.45) !important;
 }
