@@ -2,6 +2,7 @@ import '../globals.css';
 import type { Metadata } from 'next';
 import { Bitter, Source_Sans_3 } from 'next/font/google';
 import { setRequestLocale } from 'next-intl/server';
+import PageProgress from '@/components/PageProgress';
 import { defaultLocale, isLocale, locales } from '@/lib/locales';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -41,7 +42,10 @@ export default function RootLayout({
 
   return (
     <html lang={locale} className={`${heading.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        <PageProgress />
+        {children}
+      </body>
     </html>
   );
 }

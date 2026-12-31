@@ -357,6 +357,26 @@
   }
 }
 
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 4px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: page-progress 10s cubic-bezier(0.05, 0.75, 0.2, 1) 120ms both;
+}
+
+@keyframes page-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.94);
+  }
+}
+
 dialog::backdrop {
   background: rgb(23 17 29 / 0.7);
 }
