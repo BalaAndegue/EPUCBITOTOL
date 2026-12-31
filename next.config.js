@@ -12,11 +12,14 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Sans ce réglage et agentUpgrade, « npm run dev » ajoute un fichier AGENTS.md au projet.
+  agentRules: false,
   // Les photos sont déjà préparées en deux tailles : le service d'images de Next.js ne sert pas.
   images: { unoptimized: true },
   // Ce paquet cherche « ws », facultatif, que le site n'utilise pas : Node le charge tel quel.
   serverExternalPackages: ['@vercel/functions'],
   experimental: {
+    agentUpgrade: false,
     // Une longue leçon mise en forme dépasse la limite habituelle de 1 Mo.
     serverActions: { bodySizeLimit: '3mb' },
   },
