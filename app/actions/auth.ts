@@ -14,12 +14,11 @@ type LoginResult = { ok: true } | { ok: false; error: string };
 const digest = (value: string) => createHash('sha256').update(value).digest();
 const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
 
-/** En production, aucun identifiant par défaut : sans réglage, la connexion est refusée. */
+/** Aucun identifiant par défaut, même en local : le site y modifie la vraie base. */
 function getCredentials(): { username: string; password: string } | null {
   const username = process.env.ADMIN_USERNAME;
   const password = process.env.ADMIN_PASSWORD;
-  if (username && password) return { username, password };
-  return process.env.NODE_ENV === 'production' ? null : { username: 'admin', password: 'epuc2026' };
+  return username && password ? { username, password } : null;
 }
 
 export async function login(data: FormData): Promise<LoginResult> {
@@ -37,7 +36,7 @@ export async function login(data: FormData): Promise<LoginResult> {
     console.error('Connexion impossible', error);
     return {
       ok: false,
-      error: 'L’administration n’est pas configurée. Renseignez ADMIN_USERNAME, ADMIN_PASSWORD et JWT_SECRET sur l’hébergeur.',
+      error: 'L’administration n’est pas configurée. Renseignez ADMIN_USERNAME, ADMIN_PASSWORD et JWT_SECRET, puis relancez le site.',
     };
   }
 

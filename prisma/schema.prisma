@@ -1,13 +1,15 @@
-// Schema LOCAL (SQLite) — dev uniquement.
-// Vercel remplace ce fichier par schema.postgresql.prisma au moment du build (voir vercel.json).
+// Base PostgreSQL hébergée par Neon, la même sur votre ordinateur et en ligne.
+// Après une modification : npm run db:push, puis npx prisma generate.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Le site passe par le regroupement de connexions de Neon ; la création des tables va directement à la base.
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model Event {

@@ -1,18 +1,14 @@
 # Mettre le site en ligne sur Vercel
 
-## 1. Créer la base de données
+## 1. Préparer la base de données
 
-Le site a besoin d'une base PostgreSQL. Neon (https://neon.tech) en propose une gratuite.
-
-1. Créez un projet et copiez l'adresse de connexion, de la forme `postgresql://utilisateur:motdepasse@serveur/base?sslmode=require`.
-2. Créez les tables depuis votre ordinateur :
+Le site enregistre ses contenus dans une base PostgreSQL hébergée par Neon (https://neon.com). Une fois le projet relié sur votre ordinateur (voir [README.md](README.md)), cette commande crée les tables, ou les met à jour après une modification de `prisma/schema.prisma` :
 
 ```bash
-DATABASE_URL="postgresql://..." npx prisma db push --schema=prisma/schema.postgresql.prisma --skip-generate
+npm run db:push
 ```
 
-La même commande met les tables à jour après une modification du schéma.
-Ne lancez pas `npm run seed` ici : il sert aux essais en local et refuse toute base en ligne.
+`npm run seed` sert aux essais et refuse la base du site en ligne.
 
 ## 2. Régler les variables
 
@@ -22,7 +18,7 @@ Dans Vercel : Project Settings, puis Environment Variables.
 
 | Variable | Valeur |
 |---|---|
-| `DATABASE_URL` | l'adresse de connexion copiée à l'étape 1 |
+| `DATABASE_URL` | l'adresse de la base, celle qui contient `-pooler` : elle est dans votre fichier `.env` |
 | `JWT_SECRET` | une longue suite aléatoire : `openssl rand -base64 32` |
 | `ADMIN_USERNAME` | l'identifiant de l'administration |
 | `ADMIN_PASSWORD` | un mot de passe long, que vous n'utilisez nulle part ailleurs |
@@ -74,7 +70,7 @@ Sans clés, la page « Faire un don » invite à demander les coordonnées à l'
 
 ## 3. Déployer
 
-Un envoi sur la branche `main` de GitHub déclenche la mise en ligne. `vercel.json` remplace le schéma SQLite par le schéma PostgreSQL pendant la construction.
+Un envoi sur la branche `main` de GitHub déclenche la mise en ligne.
 
 ## 4. Vérifier
 

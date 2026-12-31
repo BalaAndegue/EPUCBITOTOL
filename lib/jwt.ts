@@ -2,12 +2,7 @@ import { jwtVerify } from 'jose/jwt/verify';
 
 export function getJwtSecretKey(): Uint8Array {
   const secret = process.env.JWT_SECRET || process.env.SESSION_SECRET;
-  if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('JWT_SECRET (or SESSION_SECRET) is required in production');
-    }
-    return new TextEncoder().encode('secret-epuc-bitotol-2026-dev-only');
-  }
+  if (!secret) throw new Error('JWT_SECRET manquant');
   return new TextEncoder().encode(secret);
 }
 

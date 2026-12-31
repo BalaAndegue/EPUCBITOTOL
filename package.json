@@ -6,7 +6,7 @@
     "dev": "next dev",
     "postinstall": "prisma generate",
     "build": "prisma generate && next build",
-    "vercel-build": "cp prisma/schema.postgresql.prisma prisma/schema.prisma && prisma generate && next build",
+    "vercel-build": "prisma generate && next build",
     "build:migrate": "prisma db push && next build",
     "start": "next start",
     "lint": "next lint",
@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
+    "@neon/config": "^1.20.2",
+    "@neon/env": "^2.2.3",
     "@next/swc-wasm-nodejs": "13.5.1",
     "@prisma/client": "^5.22.0",
     "@radix-ui/react-accordion": "^1.2.0",

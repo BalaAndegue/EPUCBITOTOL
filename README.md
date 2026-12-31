@@ -5,20 +5,33 @@ Une administration en français permet de publier les annonces, les événements
 
 ## Installer le site sur son ordinateur
 
-Il faut Node.js 18 ou plus récent.
+Il faut Node.js 20.19 ou plus récent, et un accès au projet Neon qui héberge la base de données.
 
 ```bash
 git clone https://github.com/BalaAndegue/EPUCBITOTOL.git
 cd EPUCBITOTOL
 cp .env.example .env
 npm install
-npm run db:push   # crée la base SQLite prisma/dev.db
-npm run seed      # facultatif : quelques contenus d'exemple
-npm run dev
+npm i -g neon@latest
+neon login
+neon link         # choisissez le projet du site : l'adresse de la base est écrite dans .env
 ```
 
+Renseignez ensuite `ADMIN_USERNAME`, `ADMIN_PASSWORD` et `JWT_SECRET` dans `.env`, puis lancez `npm run dev`.
+
 - Site : http://localhost:3000
-- Administration : http://localhost:3000/fr/admin (en local, sans autre réglage : `admin` / `epuc2026`)
+- Administration : http://localhost:3000/fr/admin
+
+Votre ordinateur utilise alors la même base que le site en ligne : une annonce publiée ici paraît aussi là-bas.
+Pour essayer sans risque, travaillez sur une copie de la base, puis revenez à la vraie :
+
+```bash
+neon checkout dev --create   # crée la copie et la branche au site local
+npm run seed                 # facultatif : quelques contenus d'exemple, refusés sur la vraie base
+neon checkout production     # revient à la base du site
+```
+
+Relancez `npm run dev` après chaque changement.
 
 Pour la mise en ligne, voir [README_DEPLOY.md](README_DEPLOY.md).
 

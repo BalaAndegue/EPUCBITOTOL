@@ -1,8 +1,8 @@
 import { PrismaClient } from '@prisma/client';
 
 /**
- * Contenus d'exemple pour essayer le site sur son ordinateur : npm run seed
- * Ne touche ni une base en ligne, ni une base qui contient déjà quelque chose.
+ * Contenus d'exemple pour essayer le site : npm run seed
+ * Ne touche ni la base du site en ligne, ni une base qui contient déjà quelque chose.
  */
 const prisma = new PrismaClient();
 
@@ -15,8 +15,9 @@ function inDays(days: number): Date {
 }
 
 async function main() {
-  if (!process.env.DATABASE_URL?.startsWith('file:')) {
-    throw new Error('Refusé : les exemples ne vont que dans une base SQLite locale (DATABASE_URL="file:./dev.db").');
+  const branch = process.env.NEON_BRANCH;
+  if (!branch || branch === 'production') {
+    throw new Error('Refusé : les exemples ne vont que dans une branche de travail. Créez-la avec : neon checkout dev --create');
   }
 
   const counts = await Promise.all([
