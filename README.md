@@ -20,6 +20,8 @@ neon link         # choisissez le projet du site : l'accès à la base et aux fi
 
 Renseignez ensuite `ADMIN_USERNAME`, `ADMIN_PASSWORD` et `JWT_SECRET` dans `.env`, puis lancez `npm run dev`.
 
+Vous avez gardé une copie de votre fichier `.env` ? Remettez-la à la racine du projet : après `npm install`, `npm run dev` suffit, sans les commandes `neon`.
+
 - Site : http://localhost:3000
 - Administration : http://localhost:3000/fr/admin
 
@@ -35,6 +37,19 @@ neon checkout production     # revient à la base du site
 Relancez `npm run dev` après chaque changement.
 
 Pour la mise en ligne, voir [README_DEPLOY.md](README_DEPLOY.md).
+
+## Où en est le site (1er janvier 2027)
+
+Le site est en ligne sur https://epucbitotol-sfv2.vercel.app. Ce dépôt contient tout le code. Les contenus publiés (annonces, albums, leçons, messages reçus) et leurs fichiers sont chez Neon : les retrouver ne demande que le fichier `.env`.
+
+Reste à faire :
+
+- **Dons en ligne :** ajouter les deux clés Fapshi sur Vercel, puis faire un vrai don de 100 FCFA (étapes dans [README_DEPLOY.md](README_DEPLOY.md)). D'ici là, la page renvoie vers WhatsApp.
+- **Emails :** saisir le compte Gmail de l'église dans l'administration, sous « Réglages ». D'ici là, les messages des visiteurs arrivent dans « Messages reçus » et le verset n'est pas envoyé.
+- **À confirmer par l'église :** chaînes YouTube et Instagram, liste des autres assemblées, histoire de l'assemblée, position exacte du temple.
+- **Page Bible :** les traductions montrent leur abréviation, faute de logos officiels.
+
+Ce dépôt est public. N'y mettez jamais le fichier `.env`, les conversations WhatsApp ni les photos d'origine : les photos se publient par l'administration.
 
 ## Où modifier quoi
 
